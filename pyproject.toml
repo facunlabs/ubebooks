@@ -1,0 +1,94 @@
+[project]
+description = "Open-source bookkeeping and tax app for self-employed Filipinos (BIR 8% option)"
+name = "ubebooks"
+requires-python = "==3.13.*"
+version = "0.0.0-alpha.1"
+
+dependencies = [
+  "Django==5.2.18",
+  "celery==5.6.3",
+  "django-allauth==65.22.1",
+  "django-anymail[brevo]==15.2",
+  "django-celery-beat==2.9.0",
+  "django-celery-results==2.6.0",
+  "django-components==0.143.2",
+  "django-environ==0.14.0",
+  "django-health-check==4.8.0",
+  "django-htmx==1.29.0",
+  "django-import-export==4.4.4",
+  "django-model-utils==5.0.0",
+  "django-redis==7.0.0",
+  "django-storages[s3]>=1.14.6",
+  "django-waffle==5.0.0",
+  "pillow==13.0.0",
+  "psycopg[binary]==3.3.6",
+  "pydantic==2.14.1",
+  "weasyprint==70.0",
+]
+
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["apps", "config"]
+
+[dependency-groups]
+dev = [
+  "coverage==7.17.0",
+  "django-coverage-plugin==3.2.2",
+  "django-stubs>=6.1.3",
+  "djlint==1.47.1",
+  "factory-boy==3.3.3",
+  "pre-commit==4.7.0",
+  "pytest==9.2.0",
+  "pytest-django==4.14.0",
+  "pytest-playwright==0.10.0",
+  "pytest-sugar==1.1.1",
+  "pytest-xdist[psutil]==3.8.0",
+  "ruff==0.17.6",
+  "ty==1.3.0",
+  "uv==0.13.13",
+  "watchfiles==1.3.0",
+]
+prod = ["gunicorn==27.0.1"]
+
+# ==== pytest ====
+[tool.pytest.ini_options]
+minversion = "8.3"
+# --reuse-db: run with --create-db after changing migrations. Add -n auto when the suite grows (CI uses -n 2).
+addopts = "--ds=config.settings.test --reuse-db"
+filterwarnings = ["error::DeprecationWarning"]
+python_files = ["tests.py", "test_*.py"]
+markers = [
+  "e2e: mark test as an end-to-end test that uses django_db(transaction=True)",
+]
+
+# ==== Coverage ====
+[tool.coverage.run]
+include = ["apps/**"]
+omit = [
+  "*/migrations/*",
+  "*/tests/*",
+  "*/__init__.py",
+  "*/*.html",
+  # Development or developer-facing only
+  "*/admin/*",
+]
+plugins = ["django_coverage_plugin"]
+
+[tool.djlint]
+custom_blocks = "component,fill,if,switch,flag,slot"
+format_attribute_template_tags = false
+format_css = true
+format_js = true
+ignore = "H031,H006,T002"
+indent = 2
+max_attribute_length = 1
+profile = "django"
+
+[tool.djlint.css]
+indent_size = 2
+
+[tool.djlint.js]
+indent_size = 2

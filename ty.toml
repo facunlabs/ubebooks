@@ -1,0 +1,10 @@
+[environment]
+python-version = "3.13"
+
+[rules]
+import-not-found = "ignore"
+unused-ignore-comment = "warn"
+redundant-cast = "warn"
+
+[src]
+exclude = ["**/migrations/**/*.py"]

@@ -1,0 +1,59 @@
+{% component "modal"
+  id="business_add_payment_method"
+  title="Add payment method"
+  x-data="{ type: '' }" %}
+  {% fill "content" %}
+    <form id="payment_method_form"
+          hx-post="{% url 'payment_method_create' %}"
+          hx-target="#payment_method_form"
+          hx-select="#payment_method_form > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      <div>
+        <label for="id_payment_method"
+               class="mb-1 block font-semibold">Payment method</label>
+        <select id="id_payment_method"
+                name="payment_method"
+                class="w-full"
+                @change="type = $event.target.options[$event.target.selectedIndex].dataset.type"
+                required>
+          <option disabled
+                  selected>Select a payment method</option>
+          {% for payment_method in payment_methods %}
+            <option value="{{ payment_method.id }}"
+                    data-type="{{ payment_method.type }}">
+              {{ payment_method.name }}
+              {% if payment_method.recommended %}(Recommended){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      {# Bank Payment Method #}
+      <template x-if="type === 'bank'">
+        <div class="flex flex-col gap-8">{{ bank_payment_method_form }}</div>
+      </template>
+      {# Email Payment Method #}
+      <template x-if="type === 'email'">
+        <div class="flex flex-col gap-8">{{ email_payment_method_form }}</div>
+      </template>
+      {# Mobile Payment Method #}
+      <template x-if="type === 'mobile'">
+        <div class="flex flex-col gap-8">{{ mobile_payment_method_form }}</div>
+      </template>
+      {# URL Payment Method #}
+      <template x-if="type === 'url'">
+        <div class="flex flex-col gap-8">{{ url_payment_method_form }}</div>
+      </template>
+      {# Bank Transfer Payment Method #}
+      <template x-if="type === 'bank_transfer'">
+        <div class="flex flex-col gap-8">{{ bank_transfer_payment_method_form }}</div>
+      </template>
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="payment_method_form"
+            :disabled="!type">Save payment method</button>
+  {% endfill %}
+{% endcomponent %}

@@ -1,0 +1,40 @@
+{% extends "base_public.html" %}
+{% load i18n %}
+{% block title %}
+  Sign Up – {{ SITE_NAME }}
+{% endblock title %}
+{% block content %}
+  <div class="bg-base-200 flex min-h-screen flex-col">
+    <div class="flex flex-1 items-start justify-center py-8 md:py-24">
+      <div class="mx-6 flex w-full flex-col items-center">
+        {% include "includes/header.html" %}
+        <div class="card w-full md:mx-auto md:max-w-md"
+             x-data="{ agree: true }">
+          <h1 class="mb-4 text-2xl font-bold">Sign up</h1>
+          <form id="signup_form"
+                class="signup"
+                method="post"
+                action="{% url 'account_signup' %}">
+            {% csrf_token %}
+            {{ form }}
+            {% if redirect_field_value %}
+              <input type="hidden"
+                     name="{{ redirect_field_name }}"
+                     value="{{ redirect_field_value }}" />
+            {% endif %}
+            {% include "account/includes/signup_terms.html" %}
+            <button class="btn btn-primary w-full"
+                    type="submit"
+                    :disabled="!agree">Sign up</button>
+          </form>
+        </div>
+        <div class="mt-8 text-center">
+          Already have an account?
+          <a href="{% url 'account_login' %}"
+             class="link link-primary">Login</a>
+        </div>
+      </div>
+    </div>
+    {% include "includes/footer.html" %}
+  </div>
+{% endblock content %}

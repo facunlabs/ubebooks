@@ -1,0 +1,87 @@
+{% load humanize %}
+{% if incomes %}
+  <div class="card p-2!">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr class="font-semibold">
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Description</th>
+            <th>Reference</th>
+            <th class="text-right">Amount</th>
+            <th class="w-px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for income in incomes %}
+            <tr class="hover:bg-base-200 font-medium">
+              <td>
+                <a href="{% url 'income_detail' public_id=income.public_id %}">{{ income.date|date:"M j, Y" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'income_detail' public_id=income.public_id %}">{{ income.customer }}</a>
+              </td>
+              <td>
+                <a href="{% url 'income_detail' public_id=income.public_id %}"><span class="block w-64 whitespace-normal lg:w-80">{{ income.description }}</span></a>
+              </td>
+              <td>
+                <a href="{% url 'income_detail' public_id=income.public_id %}">{{ income.reference|default:"–" }}</a>
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <a href="{% url 'income_detail' public_id=income.public_id %}">₱{{ income.amount|floatformat:2|intcomma }}</a>
+              </td>
+              <td class="w-px">
+                <div class="flex justify-end gap-2"
+                     onclick="event.stopPropagation()">
+                  {% if income.is_from_invoice %}
+                    {% component "tooltip" text="From a paid invoice" %}
+                      <a class="btn btn-square btn-ghost"
+                         href="{% url 'invoice_detail' public_id=income.invoice.public_id %}">
+                        <i data-lucide="file-text"
+                           class="size-4"></i>
+                      </a>
+                    {% endcomponent %}
+                  {% else %}
+                    {% component "tooltip" text="Edit income" %}
+                      <button type="button"
+                              class="btn btn-square btn-ghost"
+                              onclick="income_edit_{{ income.pk }}_modal.showModal()">
+                        <i data-lucide="pencil"
+                           class="size-4"></i>
+                      </button>
+                    {% endcomponent %}
+                    {% component "tooltip" text="Delete income" %}
+                      <button type="button"
+                              class="btn btn-square btn-ghost"
+                              onclick="income_delete_{{ income.pk }}_modal.showModal()">
+                        <i data-lucide="trash-2"
+                           class="size-4"></i>
+                      </button>
+                    {% endcomponent %}
+                  {% endif %}
+                </div>
+                {% if not income.is_from_invoice %}
+                  {% with form=income.edit_form %}
+                    {% include "businesses/income_edit.html" %}
+                    {% include "businesses/income_delete.html" %}
+                  {% endwith %}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card bg-base-100">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="banknote"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No income found</h2>
+    </div>
+  </div>
+{% endif %}

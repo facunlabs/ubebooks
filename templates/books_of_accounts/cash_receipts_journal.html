@@ -1,0 +1,14 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  Cash Receipts – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div id="cash_receipts_journal"
+       class="flex flex-col gap-y-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="text-2xl font-bold">Cash Receipts Journal</h1>
+    </div>
+    {% include "books_of_accounts/cash_receipts_journal_list.html" %}
+  </div>
+{% endblock dashboard_content %}

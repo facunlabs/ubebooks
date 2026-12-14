@@ -1,0 +1,66 @@
+{% if suppliers %}
+  <div class="card p-2!">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr class="font-semibold">
+            <th>Registered name</th>
+            <th>TIN</th>
+            <th>Address</th>
+            <th class="w-px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for supplier in suppliers %}
+            <tr class="hover:bg-base-200 font-medium">
+              <td>
+                <a href="{% url 'supplier_detail' public_id=supplier.public_id %}">{{ supplier.name }}</a>
+              </td>
+              <td>
+                <a href="{% url 'supplier_detail' public_id=supplier.public_id %}">{{ supplier.formatted_tin|default:"–" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'supplier_detail' public_id=supplier.public_id %}">{{ supplier.address|default:"–" }}</a>
+              </td>
+              <td class="w-px">
+                <div class="flex justify-end gap-2"
+                     onclick="event.stopPropagation()">
+                  {% component "tooltip" text="Edit supplier" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="supplier_edit_{{ supplier.pk }}_modal.showModal()">
+                      <i data-lucide="pencil"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                  {% component "tooltip" text="Delete supplier" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="supplier_delete_{{ supplier.pk }}_modal.showModal()">
+                      <i data-lucide="trash-2"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                </div>
+                {% with form=supplier.edit_form address_form=supplier.edit_address_form %}
+                  {% include "businesses/supplier_edit.html" %}
+                  {% include "businesses/supplier_delete.html" %}
+                {% endwith %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card bg-base-100">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="truck"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No suppliers found</h2>
+    </div>
+  </div>
+{% endif %}

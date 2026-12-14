@@ -1,0 +1,126 @@
+{% load humanize %}
+{% if invoices %}
+  <div class="card p-2!">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr class="font-semibold">
+            <th>Invoice number</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th class="w-px"></th>
+          </tr>
+        </thead>
+        <tbody id="invoice_list_tbody">
+          {% for invoice in invoices %}
+            <tr class="hover:bg-base-200 font-medium">
+              <td>
+                <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">{{ invoice.invoice_number_display }}</a>
+              </td>
+              <td>
+                <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">₱{{ invoice.total_amount_due|intcomma }}</a>
+              </td>
+              <td>
+                <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">
+                  {% include "invoices/partials/invoice_status_badge.html" with invoice_status=invoice.status %}
+                </a>
+              </td>
+              <td>
+                <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">{{ invoice.date }}</a>
+              </td>
+              <td>
+                <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">{{ invoice.customer }}</a>
+              </td>
+              <td class="w-px">
+                <div class="flex justify-end gap-2"
+                     onclick="event.stopPropagation()">
+                  {% if not invoice.is_paid %}
+                    {% component "tooltip" text="Edit invoice" %}
+                      <a class="btn btn-square btn-ghost"
+                         href="{% url 'invoice_edit' public_id=invoice.public_id %}">
+                        <i data-lucide="pencil"
+                           class="size-4"></i>
+                      </a>
+                    {% endcomponent %}
+                    {% component "tooltip" text="Delete invoice" %}
+                      <button type="button"
+                              class="btn btn-square btn-ghost"
+                              onclick="invoice_delete_{{ invoice.pk }}_modal.showModal()">
+                        <i data-lucide="trash-2"
+                           class="size-4"></i>
+                      </button>
+                    {% endcomponent %}
+                  {% endif %}
+                  {% component "tooltip" text="Download PDF" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="window.open('{% url 'invoice_pdf' public_id=invoice.public_id %}', '_blank')">
+                      <i data-lucide="file-text"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                </div>
+                {% if not invoice.is_paid %}
+                  {% include "invoices/invoice_delete.html" %}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if is_paginated %}
+      <div id="invoice_list_pagination"
+           class="flex items-center justify-between p-4">
+        <div id="invoice_list_page_details"
+             class="text-base-content/70 text-sm">
+          {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }}
+        </div>
+        <div class="flex gap-2">
+          {% if page_obj.has_previous %}
+            <a id="invoice_list_previous_page"
+               href="?page={{ page_obj.previous_page_number }}"
+               hx-get="?page={{ page_obj.previous_page_number }}"
+               hx-target="#invoice_list_tbody"
+               hx-select="#invoice_list_tbody > *"
+               hx-swap="innerHTML"
+               hx-select-oob="#invoice_list_pagination"
+               class="btn btn-accent">Previous</a>
+          {% else %}
+            <button type="button"
+                    id="invoice_list_previous_page"
+                    class="btn btn-disabled"
+                    disabled>Previous</button>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a id="invoice_list_next_page"
+               href="?page={{ page_obj.next_page_number }}"
+               hx-get="?page={{ page_obj.next_page_number }}"
+               hx-target="#invoice_list_tbody"
+               hx-select="#invoice_list_tbody > *"
+               hx-swap="innerHTML"
+               hx-select-oob="#invoice_list_pagination"
+               class="btn btn-accent">Next</a>
+          {% else %}
+            <button type="button"
+                    id="invoice_list_next_page"
+                    class="btn btn-disabled"
+                    disabled>Next</button>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card bg-base-100">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="file-text"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No invoices found</h2>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,10 @@
+line-length = 120
+exclude = ["*/migrations/*.py"]
+
+[lint]
+select = ["I"]
+ignore = ["F401", "E501", "F403"]
+
+[format]
+quote-style = "double"
+indent-style = "space"

@@ -1,0 +1,42 @@
+{% extends "books_of_accounts/pdfs/report_base.html" %}
+{% load humanize %}
+{# djlint:off #}
+{% block content %}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Supplier's TIN</th>
+        <th>Supplier's Name</th>
+        <th>Description</th>
+        <th>Reference/Document No./Sales Invoice No.</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expense in expenses %}
+        <tr>
+          <td>{{ expense.date|date:'Y-m-d' }}</td>
+          <td>{{ expense.supplier.formatted_tin|default:"—" }}</td>
+          <td>{{ expense.supplier|default:"—" }}</td>
+          <td>{{ expense.description }}</td>
+          <td>{{ expense.reference|default:"—" }}</td>
+          <td class="num">₱{{ expense.amount|intcomma }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="empty">No expenses for this period</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    {% if expenses %}
+      <tfoot>
+        <tr>
+          <td colspan="5">Total</td>
+          <td class="num">₱{{ total_amount|intcomma }}</td>
+        </tr>
+      </tfoot>
+    {% endif %}
+  </table>
+{% endblock content %}
+{# djlint:on #}

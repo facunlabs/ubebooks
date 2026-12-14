@@ -1,0 +1,311 @@
+{% load humanize %}
+<!DOCTYPE html>
+{# djlint:off #}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Invoice #{{ invoice.number }}</title>
+    <style>
+      @font-face {
+        font-family: 'Inter';
+        src: url('{{ font_dir }}/Inter-Variable.ttf') format('truetype');
+        font-style: normal;
+      }
+
+      @page {
+        size: A4;
+        margin: 1in;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 9pt;
+        color: #111827;
+      }
+
+      h1 {
+        margin: 0 0 48px;
+        text-align: center;
+        font-size: 30px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      .header {
+        display: flex;
+        margin-bottom: 80px;
+      }
+
+      .header-col {
+        width: 50%;
+      }
+
+      .parties {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .party {
+        display: flex;
+      }
+
+      .party-label {
+        width: 96px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .party-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        margin-bottom: 4px;
+      }
+
+      .meta-label {
+        width: 112px;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .meta-value {
+        width: 128px;
+      }
+
+      .items {
+        margin-bottom: 80px;
+      }
+
+      table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        border: 1px solid #d1d5db;
+      }
+
+      table col.description {
+        width: 50%;
+      }
+
+      th,
+      td {
+        border: 1px solid #d1d5db;
+        padding: 8px;
+      }
+
+      thead {
+        background-color: #f3f4f6;
+      }
+
+      th {
+        text-align: right;
+      }
+
+      th.description {
+        text-align: left;
+      }
+
+      td.description {
+        text-align: left;
+      }
+
+      td.amount,
+      td.number {
+        text-align: right;
+      }
+
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      .total-label {
+        text-align: right;
+        font-weight: 700;
+      }
+
+      .total-value {
+        text-align: right;
+        font-weight: 700;
+      }
+
+      .payment-heading {
+        margin-bottom: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .payment-method {
+        margin-bottom: 16px;
+      }
+
+      .payment-type {
+        margin-bottom: 12px;
+        font-weight: 700;
+      }
+
+      .payment-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 96px;
+        row-gap: 8px;
+      }
+
+      .payment-grid .label {
+        color: #6b7280;
+      }
+
+      .payment-grid .value {
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>Invoice</h1>
+      <div class="header">
+        <div class="header-col">
+          <div class="parties">
+            <div class="party">
+              <div class="party-label">From</div>
+              <div class="party-lines">
+                {% if business.name %}<p>{{ business.name }}</p>{% endif %}
+                {% if business.personal_name %}<p>{{ business.personal_name }}</p>{% endif %}
+                {% if business.address %}
+                  <p>{{ business.address.street_address }}</p>
+                  <p>{{ business.address.postal_code }} {{ business.address.city }}</p>
+                  <p>{{ business.address.state_or_province }}</p>
+                  <p>{{ business.address.country }}</p>
+                {% endif %}
+              </div>
+            </div>
+            <div class="party">
+              <div class="party-label">Billed to</div>
+              <div class="party-lines">
+                {% if client.business_name %}<p>{{ client.business_name }}</p>{% endif %}
+                {% if client.name %}<p>{{ client.name }}</p>{% endif %}
+                {% if client.address %}
+                  <p>{{ client.address.street_address }}</p>
+                  <p>{{ client.address.postal_code }} {{ client.address.city }}</p>
+                  <p>{{ client.address.state_or_province }}</p>
+                  <p>{{ client.address.country }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="header-col meta">
+          <div class="meta-row">
+            <div class="meta-label">Invoice #</div>
+            <div class="meta-value">{{ invoice.number }}</div>
+          </div>
+          <div class="meta-row">
+            <div class="meta-label">Date</div>
+            <div class="meta-value">{{ invoice.date }}</div>
+          </div>
+          <div class="meta-row">
+            <div class="meta-label">Due date</div>
+            <div class="meta-value">{{ invoice.due_date }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="items">
+        <table>
+          <colgroup>
+            <col class="description" />
+            <col />
+            <col />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="description">Description</th>
+              <th>Qty</th>
+              <th class="nowrap">Unit price</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in invoice.items.all %}
+              <tr>
+                <td class="description">{{ item.description }}</td>
+                <td class="number">{{ item.quantity }}</td>
+                <td class="number">{{ item.unit_price|intcomma }}</td>
+                <td class="amount">₱{{ item.amount|intcomma }}</td>
+              </tr>
+            {% endfor %}
+            <tr>
+              <td class="total-label" colspan="3">TOTAL AMOUNT DUE</td>
+              <td class="total-value">₱{{ invoice.total_amount_due|intcomma }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="payment-heading">Payment method</div>
+        {% for pm in business_payment_methods %}
+          <div class="payment-method">
+            <div class="payment-type">{{ pm.get_type_display }}</div>
+            <div class="payment-grid">
+              {% if pm.account_name %}
+                <span class="label">Account name</span>
+                <span class="value">{{ pm.account_name }}</span>
+              {% endif %}
+              {% if pm.account_number %}
+                <span class="label">Account number</span>
+                <span class="value">{{ pm.account_number }}</span>
+              {% endif %}
+              {% if pm.email %}
+                <span class="label">Email</span>
+                <span class="value">{{ pm.email }}</span>
+              {% endif %}
+              {% if pm.mobile_number %}
+                <span class="label">Mobile number</span>
+                <span class="value">{{ pm.mobile_number }}</span>
+              {% endif %}
+              {% if pm.url %}
+                <span class="label">URL</span>
+                <span class="value">{{ pm.url }}</span>
+              {% endif %}
+              {% if pm.bank_name %}
+                <span class="label">Bank name</span>
+                <span class="value">{{ pm.bank_name }}</span>
+              {% endif %}
+              {% if pm.swift_code %}
+                <span class="label">SWIFT code</span>
+                <span class="value">{{ pm.swift_code }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <div>
+            <p>No payment methods available</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>

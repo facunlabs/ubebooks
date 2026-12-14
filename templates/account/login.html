@@ -1,0 +1,47 @@
+{% extends "base_public.html" %}
+{% load i18n %}
+{% block title %}
+  Log In – {{ SITE_NAME }}
+{% endblock title %}
+{% block content %}
+  <div class="bg-base-200 flex min-h-screen flex-col">
+    <div class="flex flex-1 items-start justify-center py-8 md:py-24">
+      <div class="mx-6 flex w-full flex-col items-center">
+        {% include "includes/header.html" %}
+        {% for message in messages %}
+          <div class="mb-4 w-full md:max-w-md">
+            {% component "alert" color=message.tags description=message %}
+            {% endcomponent %}
+          </div>
+        {% endfor %}
+        <div class="card w-full md:mx-auto md:max-w-md">
+          <h1 class="mb-4 text-2xl font-bold">Login</h1>
+          <form id="login_form"
+                class="login"
+                method="post"
+                action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {{ form }}
+            {% if redirect_field_value %}
+              <input type="hidden"
+                     name="{{ redirect_field_name }}"
+                     value="{{ redirect_field_value }}" />
+            {% endif %}
+            <button class="btn btn-primary mt-2 w-full"
+                    type="submit">Login</button>
+            <div class="text-center">
+              <a href="{% url 'account_reset_password' %}"
+                 class="link link-primary">Forgot password?</a>
+            </div>
+          </form>
+        </div>
+        <div class="mt-8 text-center">
+          Need account?
+          <a href="{% url 'account_signup' %}"
+             class="link link-primary">Sign up</a>
+        </div>
+      </div>
+    </div>
+    {% include "includes/footer.html" %}
+  </div>
+{% endblock content %}

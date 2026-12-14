@@ -1,0 +1,21 @@
+{% component "modal"
+  id="customer_edit_{{ customer.pk }}"
+  title="Edit customer" %}
+  {% fill "content" %}
+    <form id="customer_edit_form_{{ customer.pk }}"
+          hx-post="{% url 'customer_edit' public_id=customer.public_id %}"
+          hx-target="#customer_edit_form_{{ customer.pk }}"
+          hx-select="#customer_edit_form_{{ customer.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+      <div class="text-lg font-bold">Billing address</div>
+      {{ address_form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="customer_edit_form_{{ customer.pk }}">Save customer</button>
+  {% endfill %}
+{% endcomponent %}

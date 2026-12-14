@@ -1,0 +1,133 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  {{ supplier.name }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div>
+    <div class="flex items-center justify-between">
+      <div class="breadcrumbs mb-4 text-sm">
+        <ul>
+          <li>
+            <a class="text-primary"
+               href="{% url 'supplier' %}">Suppliers</a>
+          </li>
+          <li></li>
+        </ul>
+      </div>
+      <div class="flex gap-4">
+        <button class="btn btn-secondary"
+                type="button"
+                onclick="supplier_edit_{{ supplier.pk }}_modal.showModal()">Edit supplier</button>
+      </div>
+    </div>
+    {% include "books_of_accounts/partials/page_title.html" with title=supplier.name %}
+    <div class="mb-16 grid grid-cols-1 items-start gap-14 lg:grid-cols-3">
+      {# Left #}
+      <div class="flex flex-col gap-y-12 lg:col-span-2">
+        {# Info #}
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Info" %}
+          </div>
+          <div class="card">
+            <div class="space-y-6">
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Registered name" %}
+                <div class="text-base-content/60">{{ supplier.name }}</div>
+              </div>
+              {% if supplier.address %}
+                <div>
+                  {% include "books_of_accounts/partials/page_detail_label.html" with label="Address" %}
+                  <div class="text-base-content/60">{{ supplier.address }}</div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {# Expenses #}
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Expenses" %}
+          </div>
+          {% if expenses %}
+            <div class="card p-2!">
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th>Reference</th>
+                      <th class="text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for expense in expenses %}
+                      <tr>
+                        <td>
+                          <a href="{% url 'expense_detail' public_id=expense.public_id %}">{{ expense.date|date:"M j, Y" }}</a>
+                        </td>
+                        <td>
+                          <a href="{% url 'expense_detail' public_id=expense.public_id %}">{{ expense.description }}</a>
+                        </td>
+                        <td>
+                          <a href="{% url 'expense_detail' public_id=expense.public_id %}">{{ expense.reference|default:"–" }}</a>
+                        </td>
+                        <td class="text-right">
+                          <a href="{% url 'expense_detail' public_id=expense.public_id %}">₱{{ expense.amount|floatformat:2|intcomma }}</a>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% else %}
+            <div class="card bg-base-100">
+              <div class="my-6 flex flex-col items-center justify-center">
+                <div class="bg-base-300 rounded-full p-2">
+                  <i data-lucide="wallet"
+                     class="text-base-content size-4"></i>
+                </div>
+                <h2 class="text-base-content font-bold">No expenses found</h2>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {# Right #}
+      <div class="flex flex-col gap-y-4">
+        {# Details #}
+        <div class="flex h-8 items-center justify-between gap-4">
+          {% include "books_of_accounts/partials/page_subtitle.html" with title="Details" %}
+        </div>
+        <div class="card">
+          <div class="space-y-6">
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Supplier ID" %}
+              <div class="text-base-content/60">{{ supplier.public_id }}</div>
+            </div>
+            {% if supplier.tin %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Tax identification number (TIN)" %}
+                <div class="text-base-content/60">{{ supplier.formatted_tin }}</div>
+              </div>
+            {% endif %}
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Created" %}
+              <div class="text-base-content/60">{{ supplier.created_at|date:"M j, Y g:i A" }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Updated at" %}
+              <div class="text-base-content/60">{{ supplier.updated_at|date:"M j, Y g:i A" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% with form=supplier.edit_form address_form=supplier.edit_address_form %}
+      {% include "businesses/supplier_edit.html" %}
+    {% endwith %}
+  </div>
+{% endblock dashboard_content %}

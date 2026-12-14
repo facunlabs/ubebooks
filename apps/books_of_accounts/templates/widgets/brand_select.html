@@ -1,0 +1,88 @@
+<div class="form-control">
+  <input type="hidden"
+         name="{{ widget.name }}"
+         value="{{ widget.value }}"
+         id="{{ widget.attrs.id }}">
+  <div class="dropdown w-full">
+    <div tabindex="0"
+         role="button"
+         class="select rounded-lg"
+         id="brand-display-{{ widget.attrs.id }}">
+      {% if widget.value %}
+        {% for brand in brands %}
+          {% if widget.value == brand.id|stringformat:"s" %}
+            {% if brand.icon %}
+              <img src="{{ brand.icon.url }}"
+                   alt="{{ brand.name }}"
+                   class="h-6 w-6 object-contain">
+            {% endif %}
+            <span>{{ brand.name }}</span>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <span>Select a brand</span>
+      {% endif %}
+    </div>
+    <div tabindex="0"
+         class="dropdown-content bg-base-100 rounded-box z-10 w-full shadow">
+      <div class="bg-base-100 sticky top-0 p-2">
+        <input type="text"
+               placeholder="Brand"
+               class="input input-sm !w-full rounded-lg"
+               onclick="event.stopPropagation()" />
+      </div>
+      <ul class="menu max-h-60 w-full flex-nowrap overflow-y-auto p-2">
+        <li>
+          <a href="#"
+             onclick="selectBrand('{{ widget.attrs.id }}', '', 'Select a brand', ''); return false;">
+            <span>Select a brand</span>
+          </a>
+        </li>
+        {% for brand in brands %}
+          <li>
+            <a href="#"
+               onclick="selectBrand('{{ widget.attrs.id }}', '{{ brand.id }}', '{{ brand.name }}', ' {% if brand.icon %}{{ brand.icon.url }}{% endif %} '); return false;"
+               class="flex items-center gap-2 {% if widget.value == brand.id|stringformat:'s' %}bg-base-300{% endif %}">
+              {% if brand.icon %}
+                <img src="{{ brand.icon.url }}"
+                     alt="{{ brand.name }}"
+                     class="h-6 w-6 object-contain">
+              {% endif %}
+              <span class="font-medium">{{ brand.name }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+  function selectBrand(inputId, brandId, brandName, brandIcon) {
+    // Update hidden input value
+    document.getElementById(inputId).value = brandId;
+
+    // Update display
+    const displayEl = document.getElementById('brand-display-' + inputId);
+    displayEl.innerHTML = '';
+
+    if (brandIcon) {
+      const img = document.createElement('img');
+      img.src = brandIcon;
+      img.alt = brandName;
+      img.className = 'object-contain w-6 h-6';
+      displayEl.appendChild(img);
+    }
+
+    const span = document.createElement('span');
+    span.textContent = brandName;
+    displayEl.appendChild(span);
+
+    // Close dropdown by removing focus from the dropdown
+    const dropdown = displayEl.closest('.dropdown');
+    dropdown.blur();
+    displayEl.blur();
+
+    // Force dropdown to close by removing focus from all elements
+    document.activeElement.blur();
+  }
+</script>

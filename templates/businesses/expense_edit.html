@@ -1,0 +1,19 @@
+{% component "modal"
+  id="expense_edit_{{ expense.pk }}"
+  title="Edit expense" %}
+  {% fill "content" %}
+    <form id="expense_edit_form_{{ expense.pk }}"
+          hx-post="{% url 'expense_edit' public_id=expense.public_id %}"
+          hx-target="#expense_edit_form_{{ expense.pk }}"
+          hx-select="#expense_edit_form_{{ expense.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="expense_edit_form_{{ expense.pk }}">Save expense</button>
+  {% endfill %}
+{% endcomponent %}

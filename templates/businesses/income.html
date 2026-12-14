@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+{% block title %}
+  Income – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div id="income"
+       class="flex flex-col gap-y-5">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Income</h1>
+      <div class="flex gap-2">
+        <button type="button"
+                onclick="income_import_modal.showModal()"
+                class="btn btn-secondary">
+          <i data-lucide="upload"
+             class="size-4"></i> Import CSV
+        </button>
+        <button type="button"
+                class="btn btn-primary"
+                onclick="income_create_modal.showModal()">
+          <i data-lucide="plus"
+             class="size-4"></i> Add income
+        </button>
+      </div>
+      {% include "businesses/income_create.html" %}
+    </div>
+    {% include "businesses/income_list.html" %}
+    {% component "modal"
+      id="income_import"
+      title="Import income from CSV"
+      description="Upload a CSV file without a header row. Each line: date received (MM-DD-YYYY), customer ID, description, reference (can be blank), amount." %}
+      {% fill "content" %}
+        <form id="income_import_form"
+              method="post"
+              action="{% url 'income_import' %}"
+              enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">CSV file</span>
+            </label>
+            <input type="file"
+                   name="csv_file"
+                   accept=".csv"
+                   class="file-input file-input-bordered"
+                   required>
+            <div class="label">
+              <span class="label-text-alt">Expected format: date,customer_id,description,reference,amount</span>
+            </div>
+          </div>
+        </form>
+      {% endfill %}
+      {% fill "action" %}
+        <button type="submit"
+                class="btn btn-primary w-full"
+                form="income_import_form">Import income</button>
+      {% endfill %}
+    {% endcomponent %}
+  </div>
+{% endblock dashboard_content %}

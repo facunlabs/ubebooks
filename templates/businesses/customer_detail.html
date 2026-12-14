@@ -1,0 +1,159 @@
+{% extends "base_dashboard.html" %}
+{% block title %}
+  {{ customer.business_name }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div>
+    <div class="flex items-center justify-between">
+      <div class="breadcrumbs mb-4 text-sm">
+        <ul>
+          <li>
+            <a class="text-primary"
+               href="{% url 'customer' %}">Customers</a>
+          </li>
+          <li></li>
+        </ul>
+      </div>
+      <div class="flex gap-4">
+        <button class="btn btn-secondary"
+                type="button"
+                onclick="customer_edit_{{ customer.pk }}_modal.showModal()">Edit customer</button>
+      </div>
+    </div>
+    {% include "books_of_accounts/partials/page_title.html" with title=customer.business_name %}
+    <div class="mb-16 grid grid-cols-1 items-start gap-14 lg:grid-cols-3">
+      {# Left #}
+      <div class="flex flex-col gap-y-12 lg:col-span-2">
+        {# Info #}
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Info" %}
+          </div>
+          <div class="card">
+            <div class="space-y-6">
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Business name" %}
+                <div class="text-base-content/60">{{ customer.business_name }}</div>
+              </div>
+              {% if customer.address %}
+                <div>
+                  {% include "books_of_accounts/partials/page_detail_label.html" with label="Address" %}
+                  <div class="text-base-content/60">{{ customer.address }}</div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {# Invoices #}
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Invoices" %}
+          </div>
+          {% if invoices %}
+            <div class="card p-2!">
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <colgroup>
+                    <col class="w-1/5" />
+                    <col class="w-1/5" />
+                    <col class="w-1/5" />
+                    <col class="w-1/5" />
+                    <col class="w-1/5" />
+                    <col />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Invoice number</th>
+                      <th class="text-right">Total</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for invoice in invoices %}
+                      <tr>
+                        <td>
+                          <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">{{ invoice.invoice_number_display }}</a>
+                        </td>
+                        <td class="text-right">
+                          <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">₱{{ invoice.total_amount_due }}</a>
+                        </td>
+                        <td>
+                          <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">
+                            {% include "invoices/partials/invoice_status_badge.html" with invoice_status=invoice.status %}
+                          </a>
+                        </td>
+                        <td>
+                          <a href="{% url 'invoice_detail' public_id=invoice.public_id %}">{{ invoice.date }}</a>
+                        </td>
+                        <td></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% else %}
+            <div class="card bg-base-100">
+              <div class="my-6 flex flex-col items-center justify-center">
+                <div class="bg-base-300 rounded-full p-2">
+                  <i data-lucide="file-text"
+                     class="text-base-content size-4"></i>
+                </div>
+                <h2 class="text-base-content font-bold">No invoices found</h2>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {# Right #}
+      <div class="flex flex-col gap-y-4">
+        {# Details #}
+        <div class="flex h-8 items-center justify-between gap-4">
+          {% include "books_of_accounts/partials/page_subtitle.html" with title="Details" %}
+        </div>
+        <div class="card">
+          <div class="space-y-6">
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Customer ID" %}
+              <div class="text-base-content/60">{{ customer.public_id }}</div>
+            </div>
+            {% if customer.personal_name %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Personal Name" %}
+                <div class="text-base-content/60">{{ customer.personal_name }}</div>
+              </div>
+            {% endif %}
+            {% if customer.tin %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Tax identification number (TIN)" %}
+                <div class="text-base-content/60">{{ customer.formatted_tin }}</div>
+              </div>
+            {% endif %}
+            {% if customer.email %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Email" %}
+                <div class="text-base-content/60">
+                  <a href="mailto:{{ customer.email }}"
+                     class="link link-primary">{{ customer.email }}</a>
+                </div>
+              </div>
+            {% endif %}
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Created" %}
+              <div class="text-base-content/60">{{ customer.created_at|date:"M j, Y g:i A" }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Updated at" %}
+              <div class="text-base-content/60">{{ customer.updated_at|date:"M j, Y g:i A" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% with form=customer.edit_form address_form=customer.edit_address_form %}
+      {% include "businesses/customer_edit.html" %}
+    {% endwith %}
+  </div>
+{% endblock dashboard_content %}

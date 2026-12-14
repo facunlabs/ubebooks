@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: djlint
+        run: |
+          uv run djlint templates components
+          uv run djlint templates components --check
+
+      - name: ty
+        run: uv run ty check
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ubebooks_test
+          POSTGRES_USER: ubebooks
+          POSTGRES_PASSWORD: ubebooks
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ubebooks"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_DB: ubebooks_test
+      POSTGRES_USER: ubebooks
+      POSTGRES_PASSWORD: ubebooks
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v5
+
+      # WeasyPrint (invoice and journal PDFs)
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b fontconfig
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check migrations and system
+        run: |
+          uv run python manage.py makemigrations --check --dry-run --settings=config.settings.test
+          uv run python manage.py check --settings=config.settings.test
+
+      - name: Run tests
+        run: uv run pytest --create-db -n 2

@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+{# djlint:off H030 #}
+<html lang="en"
+      data-theme="light">
+  <head>
+    {% include "includes/head_extra.html" %}
+    <title>
+      {% block title %}
+        {{ SITE_NAME }}
+      {% endblock title %}
+    </title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    {% block meta %}
+    {% endblock meta %}
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    <script defer
+            src="{% static 'js/alpine.min.js' %}"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css"
+          rel="stylesheet" />
+    <link rel="stylesheet"
+          href="{% static 'css/styles.css' %}" />
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{% static 'images/ubebooks-icon.svg' %}" />
+    <link rel="apple-touch-icon"
+          href="{% static 'images/ubebooks-icon.svg' %}" />
+  </head>
+  <body class="bg-base-100"
+        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+        hx-indicator="#global_loading_spinner">
+    {% block content %}
+    {% endblock content %}
+    <div id="global_loading_spinner"
+         class="loading loading-spinner text-primary htmx-indicator fixed start-3 bottom-3 z-50 size-6"></div>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/theme-change@2.0.2/index.js"></script>
+    <script>
+      lucide.createIcons();
+
+      // Click outside to close daisyui dropdown
+      document.addEventListener('click', (e) => {
+        document.querySelectorAll('.dropdown[open]').forEach(dropdown => {
+          if (!dropdown.contains(e.target)) {
+            dropdown.removeAttribute('open');
+          }
+        });
+      });
+
+      document.addEventListener('htmx:afterSwap', function(event) {
+        lucide.createIcons();
+      });
+
+      document.body.addEventListener('htmx:configRequest', function(evt) {
+        if (evt.detail.verb == "delete") {
+          evt.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        }
+      });
+    </script>
+  </body>
+</html>

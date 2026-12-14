@@ -1,0 +1,57 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  BIR Form {{ form_name }} – {{ period }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div class="flex max-w-4xl flex-col gap-y-6">
+    <div>
+      <div class="breadcrumbs mb-4 text-sm">
+        <ul>
+          <li>
+            <a class="text-primary"
+               href="{% url 'home' %}?year={{ year }}">Home</a>
+          </li>
+          <li></li>
+        </ul>
+      </div>
+      <h1 class="text-2xl font-bold">BIR Form No. {{ form_name }}</h1>
+      <p class="text-base-content/60">{{ period }}</p>
+    </div>
+    {% for title, subtitle, rows in schedules %}
+      <div class="card">
+        <h2 class="mb-4 font-bold">
+          {{ title }} <span class="font-normal">- {{ subtitle }}</span>
+        </h2>
+        <div class="divide-base-200 divide-y">
+          {% for number, label, note, amount, kind in rows %}
+            <div class="flex items-center gap-4 py-3 {% if kind != 'enter' or not amount %}text-base-content/60{% endif %}">
+              <div class="w-12 shrink-0 text-xl font-bold">{{ number }}</div>
+              <div class="min-w-0 flex-1">
+                {{ label }}
+                {% if note %}<span class="text-xs">{{ note }}</span>{% endif %}
+              </div>
+              <div class="w-16 shrink-0 text-lg font-bold">{{ number }}A</div>
+              <div class="w-44 shrink-0 text-right">
+                <div class="border-base-300 rounded border px-2 py-1 font-mono {% if kind != 'enter' or not amount %}bg-base-200{% endif %}">
+                  {{ amount|floatformat:2|intcomma }}
+                </div>
+                {% if kind == "enter" and number == exemption_item %}
+                  <div class="text-primary mt-1 text-xs">Enter this (usually 250,000.00)</div>
+                {% elif kind == "enter" and not amount %}
+                  <div class="mt-1 text-xs">Leave it (default 0.00)</div>
+                {% elif kind == "enter" %}
+                  <div class="text-primary mt-1 text-xs">Enter this</div>
+                {% elif kind == "amended" %}
+                  <div class="mt-1 text-xs">Only for amended returns</div>
+                {% else %}
+                  <div class="mt-1 text-xs">Form calculates, should show this</div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock dashboard_content %}
