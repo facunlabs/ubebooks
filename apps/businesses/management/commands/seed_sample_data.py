@@ -1,12 +1,10 @@
 from datetime import date
 from decimal import Decimal
 
-from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
 from apps.businesses.models import Business, Customer, Income
-
-User = get_user_model()
+from apps.users.models import CustomUser
 
 # Obviously fake sample income: round amounts totalling 150k / 200k / 250k / 300k per quarter in 2026
 # (matches the README screenshot; Q1 stays under the ₱250,000 exemption so its tax due is ₱0, Q2-Q4 have
@@ -42,9 +40,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         email = options["email"]
-        user = User.objects.filter(email=email).first()
+        user = CustomUser.objects.filter(email=email).first()
         if user is None:
-            user = User.objects.create_user(email=email, password="demo1234")
+            user = CustomUser.objects.create_user(email=email, password="demo1234")
             self.stdout.write(
                 self.style.WARNING(f"Created demo user {email} with password 'demo1234' (local demo only).")
             )
