@@ -54,7 +54,7 @@ services:
       - ./.envs/.dev/.postgres
 
   valkey:
-    image: valkey/valkey:9.2.1-alpine
+    image: valkey/valkey:9.2.2-alpine
     container_name: ubebooks_dev_valkey
     volumes:
       - ubebooks_dev_valkey_data:/data
