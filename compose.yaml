@@ -46,7 +46,7 @@ services:
       - postgres
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: ubebooks_dev_postgres
     volumes:
       - ubebooks_dev_postgres_data:/var/lib/postgresql/data/
