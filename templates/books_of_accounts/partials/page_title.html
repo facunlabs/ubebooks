@@ -1,0 +1,6 @@
+<h1 class="mb-12 flex items-center gap-2 text-2xl font-bold">
+  {{ title }}
+  {% if status %}
+    {% include "invoices/partials/invoice_status_badge.html" with invoice_status=status %}
+  {% endif %}
+</h1>

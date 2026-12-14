@@ -1,0 +1,19 @@
+{% component "modal"
+  id="income_edit_{{ income.pk }}"
+  title="Edit income" %}
+  {% fill "content" %}
+    <form id="income_edit_form_{{ income.pk }}"
+          hx-post="{% url 'income_edit' public_id=income.public_id %}"
+          hx-target="#income_edit_form_{{ income.pk }}"
+          hx-select="#income_edit_form_{{ income.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="income_edit_form_{{ income.pk }}">Save income</button>
+  {% endfill %}
+{% endcomponent %}

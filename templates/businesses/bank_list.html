@@ -1,0 +1,60 @@
+{% if banks %}
+  <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr class="font-semibold">
+          <th>Name</th>
+          <th>Country</th>
+          <th>Currency</th>
+          <th>SWIFT code</th>
+          <th class="w-px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bank in banks %}
+          <tr class="font-medium">
+            <td>{{ bank.name }}</td>
+            <td>{{ bank.country }}</td>
+            <td>{{ bank.currency }}</td>
+            <td>{{ bank.swift_code }}</td>
+            <td class="w-px">
+              <div class="flex justify-end gap-2"
+                   onclick="event.stopPropagation()">
+                {% component "tooltip" text="Edit bank" %}
+                  <button type="button"
+                          class="btn btn-square btn-ghost"
+                          onclick="bank_edit_{{ bank.pk }}_modal.showModal()">
+                    <i data-lucide="pencil"
+                       class="size-4"></i>
+                  </button>
+                {% endcomponent %}
+                {% component "tooltip" text="Delete bank" %}
+                  <button type="button"
+                          class="btn btn-square btn-ghost"
+                          onclick="bank_delete_{{ bank.pk }}_modal.showModal()">
+                    <i data-lucide="trash-2"
+                       class="size-4"></i>
+                  </button>
+                {% endcomponent %}
+              </div>
+              {% with form=bank.edit_form %}
+                {% include "businesses/bank_edit.html" %}
+                {% include "businesses/bank_delete.html" %}
+              {% endwith %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card bg-base-100">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="landmark"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No banks found</h2>
+    </div>
+  </div>
+{% endif %}

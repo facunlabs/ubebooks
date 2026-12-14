@@ -1,0 +1,18 @@
+{% component "modal"
+  id="bank_delete_{{ bank.pk }}"
+  title="Delete bank?"
+  description="Are you sure you want to delete this bank? This action cannot be undone." %}
+  {% fill "content" %}
+    <form id="bank_delete_form_{{ bank.pk }}"
+          hx-delete="{% url 'bank_delete' public_id=bank.public_id %}"
+          hx-swap="none"
+          class="hidden">
+      {% csrf_token %}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-error w-full"
+            form="bank_delete_form_{{ bank.pk }}">Delete bank</button>
+  {% endfill %}
+{% endcomponent %}

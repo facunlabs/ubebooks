@@ -1,0 +1,20 @@
+{# Anchored to this wrapper via CSS anchor positioning (see .popover-tooltip). The id is made per Alpine #}
+{# instance, not server-side, so rows cloned by x-for each get their own anchor. #}
+<span class="inline-flex"
+      x-data="{ tipId: 'tip-' + Math.random().toString(36).slice(2, 10) }"
+      :style="`anchor-name: --${tipId}`"
+      x-init="window.CSS?.supports('position-area', 'top') ? $el.firstElementChild?.setAttribute('aria-describedby', tipId) : $el.firstElementChild?.setAttribute('title', $refs.tip.textContent)"
+      @mouseenter="$refs.tip.togglePopover?.(true)"
+      @mouseleave="$refs.tip.togglePopover?.(false)"
+      @focusin="$refs.tip.togglePopover?.(true)"
+      @focusout="$refs.tip.togglePopover?.(false)"
+      @click="$refs.tip.togglePopover?.(false)">
+  {% slot "default" default %}
+  {% endslot %}
+  <span x-ref="tip"
+        :id="tipId"
+        popover="manual"
+        role="tooltip"
+        class="popover-tooltip"
+        :style="`position-anchor: --${tipId}`">{{ text }}</span>
+</span>

@@ -1,0 +1,83 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  Create Invoice – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div id="invoice">
+    <div class="breadcrumbs mb-4 text-sm">
+      <ul>
+        <li>
+          <a class="text-primary">Invoices</a>
+        </li>
+        <li></li>
+      </ul>
+    </div>
+    <div x-data="invoiceItems">
+      <h2 class="mb-8 text-2xl font-bold">Create invoice</h2>
+      <div class="card">
+        <form id="invoice_create_form"
+              hx-post="{% url 'invoice_create' %}"
+              hx-target="#invoice_create_form"
+              hx-select="#invoice_create_form > *"
+              hx-swap="innerHTML">
+          {% csrf_token %}
+          {{ form }}
+          <input type="hidden"
+                 name="items_json"
+                 :value="JSON.stringify(items)" />
+        </form>
+      </div>
+      {% include "invoices/invoice_item_list.html" %}
+      <div class="mt-8 flex items-center justify-end gap-3">
+        <a href="{% url 'invoice' %}"
+           class="btn btn-secondary">Back</a>
+        <button type="submit"
+                form="invoice_create_form"
+                class="btn btn-primary">Save invoice</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('invoiceItems', () => ({
+        items: [],
+        refreshIcons() {
+          Alpine.nextTick(() => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          });
+        },
+        addItem(item) {
+          this.items.push(item);
+          this.refreshIcons();
+        },
+        removeItem(idx) {
+          this.items.splice(idx, 1);
+          this.refreshIcons();
+        },
+        updateItem(idx, newItem) {
+          this.items[idx] = newItem;
+          this.refreshIcons();
+        }
+      }))
+
+      Alpine.data('invoiceItemCreate', () => ({
+        description: '',
+        quantity: 0,
+        unit_price: 0,
+        get amount() {
+          return (this.quantity * this.unit_price).toFixed(2);
+        }
+      }))
+
+      Alpine.data('invoiceItemEdit', (item) => ({
+        description: item.description,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        get amount() {
+          return (this.quantity * this.unit_price).toFixed(2);
+        }
+      }))
+    })
+  </script>
+{% endblock dashboard_content %}

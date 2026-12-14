@@ -1,0 +1,23 @@
+<div x-data="invoiceItemEdit(item)"
+     class="w-full">
+  {% component "modal"
+    x_bind__id="`invoice_item_edit_${idx}`"
+    title="Edit invoice item" %}
+    {% fill "content" %}
+      <form id="invoice_item_edit_form">
+        {{ invoice_item_form }}
+        <div>
+          <div class="font-bold">Amount</div>
+          ₱<span x-text="amount">0.00</span>
+        </div>
+      </form>
+    {% endfill %}
+    {% fill "action" %}
+      <button type="button"
+              class="btn btn-primary w-full"
+              @click="updateItem(idx, { description, quantity, unit_price }); document.getElementById(`invoice_item_edit_${idx}`).close()">
+        Save invoice item
+      </button>
+    {% endfill %}
+  {% endcomponent %}
+</div>

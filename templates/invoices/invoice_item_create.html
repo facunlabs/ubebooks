@@ -1,0 +1,20 @@
+<div x-data="invoiceItemCreate">
+  {% component "modal"
+    id="invoice_item_add"
+    title="Add item" %}
+    {% fill "content" %}
+      <form id="invoice_item_add_form">
+        {{ invoice_item_form }}
+        <div>
+          <label for="id_amount">Amount</label>
+          ₱<span x-text="amount">0.00</span>
+        </div>
+      </form>
+    {% endfill %}
+    {% fill "action" %}
+      <button type="button"
+              class="btn btn-primary w-full"
+              @click="addItem({ description, quantity, unit_price }); invoice_item_add_modal.close()">Add item</button>
+    {% endfill %}
+  {% endcomponent %}
+</div>

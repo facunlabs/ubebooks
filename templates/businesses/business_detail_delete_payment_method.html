@@ -1,0 +1,20 @@
+{% component "modal"
+  id="payment_method_delete_{{ pm.public_id }}"
+  title="Delete payment method" %}
+  {% fill "content" %}
+    <div>
+      <p class="mb-4">Are you sure you want to delete this payment method?</p>
+    </div>
+    <form id="payment_method_delete_form_{{ pm.public_id }}"
+          hx-delete="{% url 'payment_method_delete' public_id=pm.public_id %}"
+          hx-swap="none"
+          class="hidden">
+      {% csrf_token %}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-error w-full"
+            form="payment_method_delete_form_{{ pm.public_id }}">Delete payment method</button>
+  {% endfill %}
+{% endcomponent %}

@@ -1,0 +1,9 @@
+DJANGO_SETTINGS_MODULE=config.settings.dev
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DJANGO_DEBUG=True
+
+USE_R2=False
+# R2_BUCKET=ubebooks-media-dev
+# R2_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+# R2_ACCESS_KEY_ID=
+# R2_SECRET_ACCESS_KEY=

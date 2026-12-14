@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+@plugin "@tailwindcss/typography";
+
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+  exclude: rootscrollgutter;
+}
+
+@source "../templates/**/*.html";
+@source "../apps/**/*.py";
+@source "../components/**/*.html";
+
+@source inline("alert");
+@source inline("alert-{info,success,warning,error,accent,base}");
+@source inline("alert-{soft,outline,dash}");
+@source inline("alert-{vertical,horizontal}");
+@source inline("text-{info,success,warning,error,accent,primary}-content");
+@source inline("{hover:,focus:,active:}alert-{info,success,warning,error,accent,base}");
+@source inline("toast");
+@source inline("toast-{top,middle,bottom}");
+@source inline("toast-{start,center,end}");
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-primary: "#7c3aed";
+  /* violet-500 */
+  --color-primary-content: "#ffffff";
+  --color-secondary: "#f9fafb";
+  /* gray-50 */
+  --color-secondary-content: "#7c3aed";
+  /* violet-500 */
+  --color-error: "#f44336";
+  /* red-500 */
+  --color-error-content: "#ffffff";
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f9fafb;
+  /* gray-50 */
+  --color-base-content: #0f172b;
+  /* slate-900 */
+
+  --radius-box: 1rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 0.5rem;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-primary: "#a855f7";
+  /* purple-500 */
+  --color-primary-content: "#ffffff";
+  --color-secondary: "#4c1d95";
+  /* purple-500 - darker secondary */
+  --color-secondary-content: "#f3e8ff";
+  /* purple-50 */
+  --color-error: "#f44336";
+  /* red-500 */
+  --color-error-content: "#ffffff";
+
+  --color-base-100: #1e293b;
+  /* slate-900 - dark background */
+  --color-base-200: #0f172a;
+  /* slate-800 - darker elevation */
+}
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@layer base {
+  @font-face {
+    font-family: "Inter Variable";
+    font-display: swap;
+    font-style: normal;
+    font-weight: 100 900;
+    font-optical-sizing: auto;
+    src: url("/static/fonts/Inter-Variable.ttf") format("truetype-variations");
+  }
+
+  @theme {
+    --font-sans: "Inter Variable", sans-serif;
+  }
+
+  /* @theme {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  } */
+}
+
+@layer base {
+  form:not([id="login_form"]) label:has(~ [required])::after {
+    content: "*";
+    @apply me-auto ml-0.5 text-primary;
+  }
+
+  /* form:not([id="login_form"]) > div > label:not(:has(~ [required]))::after {
+    content: "(optional)";
+    @apply font-normal text-xs text-gray-400 ml-1;
+  } */
+
+  form[id$="_form"],
+  form[id*="_form_"] {
+    @apply flex flex-col gap-8;
+  }
+
+  /* --- Form label ---  */
+
+  form label,
+  form fieldset>legend {
+    @apply font-semibold mb-1 block;
+  }
+}
+
+/*******************
+  --- DaisyUI ---
+*******************/
+
+/* --- Table --- */
+@utility table {
+  & tr>* {
+    border: none;
+  }
+}
+
+@layer utilities {
+  .table thead {
+    @apply font-bold text-xs;
+  }
+
+  .table th,
+  .table td:not(:has(dialog)) {
+    white-space: nowrap;
+  }
+
+  .table td>a {
+    display: block;
+    padding-inline: calc(0.25rem * 4);
+    padding-block: calc(0.25rem * 4);
+    width: 100%;
+    height: 100%;
+  }
+
+  .table td:has(> a) {
+    padding-inline: 0;
+    padding-block: 0;
+  }
+}
+
+@layer utilities {
+  /* --- Form --- */
+
+  .errorlist {
+    @apply text-error;
+  }
+
+
+  .link {
+    @apply no-underline;
+  }
+
+  /* --- Card --- */
+
+  .card {
+    @apply rounded-2xl bg-base-100 p-6;
+    box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
+  }
+
+  /* --- Button --- */
+
+  .btn {
+    @apply rounded-xl shadow-none;
+  }
+
+  .btn-secondary {
+    @apply border-0 text-base-content bg-base-100;
+    box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
+  }
+
+  .btn-secondary:hover {
+    @apply text-base-content bg-base-200;
+    box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
+  }
+
+  .btn-accent {
+    @apply text-base-content/80 bg-gray-200 border-0;
+  }
+
+  .btn-accent:hover {
+    @apply text-base-content bg-gray-300;
+  }
+
+  /* --- Input --- */
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"] {
+    @apply input rounded-lg w-full;
+  }
+
+  input[type="checkbox"]:not([data-toggle-theme]):not(.drawer-toggle) {
+    @apply checkbox checkbox-primary checkbox-sm;
+  }
+
+  input[type="radio"] {
+    @apply radio radio-primary radio-sm;
+  }
+
+  /* Add input-error to invalid inputs */
+  input[aria-invalid="true"] {
+    @apply input-error;
+  }
+
+  select {
+    @apply select rounded-lg w-full;
+  }
+
+  textarea {
+    @apply textarea rounded-lg w-full;
+  }
+
+  .shadow-custom {
+    box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
+  }
+
+  .table-container {
+    @apply rounded-2xl bg-base-100 p-4 overflow-x-auto;
+    box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
+  }
+
+  .card-custom {
+    @apply rounded-2xl bg-base-100 p-6;
+    box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
+  }
+
+  /* --- Menu --- */
+
+  .menu :where(li)>*:not(ul, .menu-title, details, .btn):active,
+  .menu :where(li)>*:not(ul, .menu-title, details, .btn).menu-active,
+  .menu :where(li)>details>summary:active {
+    @apply bg-base-100 text-primary shadow-none;
+  }
+
+  /* --- Popover tooltip (components/tooltip) --- */
+  /* Top-layer popover anchored to its trigger, so overflow containers can't clip it.
+     Looks like daisyUI's .tooltip; flips below when there's no room above. */
+
+  .popover-tooltip {
+    inset: auto;
+    margin: 0 0 0.375rem;
+    border: 0;
+    position-area: top;
+    position-try-fallbacks: flip-block;
+    max-width: 20rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-neutral);
+    color: var(--color-neutral-content);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* Without anchor positioning the popover would land mid-screen; the trigger's title is used instead. */
+  @supports not (position-area: top) {
+    .popover-tooltip {
+      display: none !important;
+    }
+  }
+
+}
+
+@layer utilities {
+  /* --- Alpine.js --- */
+
+  [x-cloak] {
+    display: none !important;
+  }
+
+  /* --- HTMX --- */
+
+  .htmx-indicator {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease-in;
+  }
+}

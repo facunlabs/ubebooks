@@ -1,0 +1,21 @@
+{% component "modal"
+  id="supplier_edit_{{ supplier.pk }}"
+  title="Edit supplier" %}
+  {% fill "content" %}
+    <form id="supplier_edit_form_{{ supplier.pk }}"
+          hx-post="{% url 'supplier_edit' public_id=supplier.public_id %}"
+          hx-target="#supplier_edit_form_{{ supplier.pk }}"
+          hx-select="#supplier_edit_form_{{ supplier.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+      <div class="text-lg font-bold">Address</div>
+      {{ address_form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="supplier_edit_form_{{ supplier.pk }}">Save supplier</button>
+  {% endfill %}
+{% endcomponent %}

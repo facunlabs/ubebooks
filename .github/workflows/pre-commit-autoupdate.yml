@@ -1,0 +1,36 @@
+name: Pre-commit auto-update
+
+on:
+    workflow_dispatch:
+    schedule:
+        - cron: "0 0 * * 1" # Weekly on Monday
+
+jobs:
+    auto-update:
+        runs-on: ubuntu-latest
+        concurrency:
+            group: pre-commit-autoupdate
+            cancel-in-progress: true
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: develop
+
+            - uses: astral-sh/setup-uv@v7
+              with:
+                  version: "latest"
+
+            - name: Install pre-commit
+              run: uv tool install pre-commit
+
+            - name: Run pre-commit autoupdate
+              run: pre-commit autoupdate
+
+            - name: Create Pull Request
+              uses: peter-evans/create-pull-request@v8
+              with:
+                  branch: update/pre-commit-autoupdate
+                  title: Auto-update pre-commit hooks
+                  commit-message: Auto-update pre-commit hooks
+                  labels: dependencies
+                  base: develop

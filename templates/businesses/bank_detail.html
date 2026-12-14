@@ -1,0 +1,52 @@
+{% extends "base_dashboard.html" %}
+{% block title %}
+  {{ bank.name }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div class="mx-auto max-w-2xl">
+    <div class="breadcrumbs mb-4 text-sm">
+      <ul>
+        <li>
+          <a class="text-primary"
+             href="{% url 'bank' %}">Banks</a>
+        </li>
+        <li>{{ bank.name }}</li>
+      </ul>
+    </div>
+    <div class="card bg-base-100 shadow-xl">
+      <h2 class="card-title mb-6 text-2xl">Bank Details</h2>
+      <div class="space-y-4">
+        <div>
+          <div class="font-semibold text-gray-700">Bank Name</div>
+          <div class="text-lg">{{ bank.name }}</div>
+        </div>
+        <div>
+          <div class="font-semibold text-gray-700">Country</div>
+          <div class="text-lg">{{ bank.country }}</div>
+        </div>
+        <div>
+          <div class="font-semibold text-gray-700">Currency</div>
+          <div class="text-lg">{{ bank.currency }}</div>
+        </div>
+        <div>
+          <div class="font-semibold text-gray-700">SWIFT Code</div>
+          <div class="text-lg">{{ bank.swift_code }}</div>
+        </div>
+        <div>
+          <div class="font-semibold text-gray-700">Created</div>
+          <div class="text-lg">{{ bank.created_at|date:"M j, Y g:i A" }}</div>
+        </div>
+        <div>
+          <div class="font-semibold text-gray-700">Updated at</div>
+          <div class="text-lg">{{ bank.updated_at|date:"M j, Y g:i A" }}</div>
+        </div>
+      </div>
+      <div class="card-actions mt-8 justify-end">
+        <a href="{% url 'bank' %}"
+           class="btn btn-secondary">Back to Banks</a>
+        <a href="{% url 'bank_edit' public_id=bank.public_id %}"
+           class="btn btn-primary">Edit Bank</a>
+      </div>
+    </div>
+  </div>
+{% endblock dashboard_content %}

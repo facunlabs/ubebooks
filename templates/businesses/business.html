@@ -1,0 +1,29 @@
+{% extends "base_dashboard.html" %}
+{% block title %}
+  Business – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div id="business"
+       class="flex flex-col gap-y-5">
+    <h1 class="text-2xl font-bold">Business</h1>
+    <div class="card bg-base-100">
+      <div class="my-6 flex flex-col items-center justify-center gap-y-3 text-center">
+        <div class="bg-base-300 rounded-full p-2">
+          <i data-lucide="briefcase"
+             class="text-base-content size-4"></i>
+        </div>
+        <h2 class="text-base-content font-bold">Set up your business</h2>
+        <p class="text-base-content/60 max-w-md text-sm">
+          Your registered name, address and TIN appear on your invoices and on the BIR books of accounts.
+        </p>
+        <button type="button"
+                class="btn btn-primary"
+                onclick="business_create_modal.showModal()">
+          <i data-lucide="plus"
+             class="size-4"></i> Set up business
+        </button>
+      </div>
+    </div>
+    {% include "businesses/business_create.html" %}
+  </div>
+{% endblock dashboard_content %}

@@ -1,0 +1,21 @@
+{% component "modal"
+  id="business_edit_{{ business.pk }}"
+  title="Edit business" %}
+  {% fill "content" %}
+    <form id="business_edit_form_{{ business.pk }}"
+          hx-post="{% url 'business_edit' %}"
+          hx-target="#business_edit_form_{{ business.pk }}"
+          hx-select="#business_edit_form_{{ business.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+      <div class="text-lg font-bold">Registered address</div>
+      {{ address_form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button class="btn btn-primary w-full"
+            type="submit"
+            form="business_edit_form_{{ business.pk }}">Save business</button>
+  {% endfill %}
+{% endcomponent %}

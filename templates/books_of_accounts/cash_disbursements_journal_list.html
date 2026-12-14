@@ -1,0 +1,82 @@
+{% load humanize %}
+<form hx-get="."
+      hx-trigger="change"
+      hx-target="#cash_disbursements_journal_table"
+      hx-select="#cash_disbursements_journal_table > *"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      hx-sync="this:replace"
+      class="flex gap-2">
+  <select name="year"
+          class="select !w-32">
+    <option value="">Years</option>
+    {% for year in available_years %}
+      <option value="{{ year }}"
+              {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+    {% endfor %}
+  </select>
+  <select name="quarter"
+          class="select !w-32">
+    <option value="">Quarters</option>
+    <option value="1"
+            {% if request.GET.quarter == '1' %}selected{% endif %}>Q1</option>
+    <option value="2"
+            {% if request.GET.quarter == '2' %}selected{% endif %}>Q2</option>
+    <option value="3"
+            {% if request.GET.quarter == '3' %}selected{% endif %}>Q3</option>
+    <option value="4"
+            {% if request.GET.quarter == '4' %}selected{% endif %}>Q4</option>
+  </select>
+  <button type="submit"
+          formaction="{% url 'cash_disbursements_journal_pdf' %}"
+          formtarget="_blank"
+          class="btn btn-primary ml-auto">
+    <i data-lucide="file-text"
+       class="size-4"></i>
+    Generate Report
+  </button>
+</form>
+<div id="cash_disbursements_journal_table"
+     class="table-container">
+  <table class="table">
+    <thead>
+      <tr class="font-semibold">
+        <th>Date</th>
+        <th>Supplier's TIN</th>
+        <th>Supplier's Name</th>
+        <th>Description</th>
+        <th>
+          <div class="w-44 whitespace-normal">Reference/Document No./Sales Invoice No.</div>
+        </th>
+        <th class="text-right">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expense in expenses %}
+        <tr class="hover:bg-base-200 font-medium transition-colors">
+          <td>{{ expense.date }}</td>
+          <td>{{ expense.supplier.formatted_tin|default:"—" }}</td>
+          <td>{{ expense.supplier|default:"—" }}</td>
+          <td>
+            <div class="w-64 whitespace-normal lg:w-80">{{ expense.description }}</div>
+          </td>
+          <td>{{ expense.reference|default:"—" }}</td>
+          <td class="text-right whitespace-nowrap">₱{{ expense.amount|intcomma }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6"
+              class="text-base-content/60 py-6 text-center">No expenses found</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    {% if expenses %}
+      <tfoot>
+        <tr class="font-semibold">
+          <td colspan="5">Total</td>
+          <td class="text-right whitespace-nowrap">₱{{ total_amount|intcomma }}</td>
+        </tr>
+      </tfoot>
+    {% endif %}
+  </table>
+</div>

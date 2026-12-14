@@ -1,0 +1,84 @@
+<div class="mt-10">
+  <div class="mb-1 text-xl font-bold">Items</div>
+  <div class="table-container mb-4"
+       x-show="items.length > 0"
+       x-cloak>
+    <table class="table w-full table-fixed">
+      <colgroup>
+        <col class="w-2/4" />
+        <col />
+        <col />
+        <col />
+        {# Fixed layout: the actions column needs a real width (w-px would make it 1px and spill over Amount). #}
+        <col class="w-32" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Unit price</th>
+          <th class="text-right">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="invoice_items">
+        <template x-for="(item, idx) in items"
+                  :key="idx">
+          <tr :id="`invoice_item_${idx}`">
+            <td>
+              <span class="wrap-break-word whitespace-normal"
+                    x-text="item.description"></span>
+            </td>
+            <td class="text-right">
+              <span x-text="item.quantity"></span>
+            </td>
+            <td class="text-right">
+              <span x-text="item.unit_price.toLocaleString()"></span>
+            </td>
+            <td class="text-right">
+              ₱<span x-text="(item.quantity * item.unit_price).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span>
+            </td>
+            <td>
+              <div class="flex items-center justify-end gap-1">
+                {% component "tooltip" text="Edit item" %}
+                  <button type="button"
+                          class="btn btn-circle btn-ghost"
+                          :onclick="`invoice_item_edit_${idx}.showModal()`">
+                    <i data-lucide="pencil"
+                       class="size-4"></i>
+                  </button>
+                {% endcomponent %}
+                {% component "tooltip" text="Delete item" %}
+                  <button type="button"
+                          class="btn btn-circle btn-ghost"
+                          :onclick="`invoice_item_delete_${idx}.showModal()`">
+                    <i data-lucide="trash-2"
+                       class="size-4"></i>
+                  </button>
+                {% endcomponent %}
+                {% include "invoices/invoice_item_edit.html" %}
+                {% include "invoices/invoice_item_delete.html" %}
+              </div>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+  <div class="card bg-base-100"
+       x-show="!items.length">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="file-text"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No items found</h2>
+    </div>
+  </div>
+  <div class="mt-2 mb-4">
+    <button type="button"
+            class="link link-primary"
+            onclick="invoice_item_add_modal.showModal()">Add invoice item</button>
+  </div>
+</div>
+{% include "invoices/invoice_item_create.html" %}

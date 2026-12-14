@@ -1,0 +1,21 @@
+{% component "modal"
+  id="customer_create"
+  title="Add customer" %}
+  {% fill "content" %}
+    <form id="customer_create_form"
+          hx-post="{% url 'customer_create' %}"
+          hx-target="#customer_create_form"
+          hx-select="#customer_create_form > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+      <div class="text-lg font-bold">Billing address</div>
+      {{ address_form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="customer_create_form">Add customer</button>
+  {% endfill %}
+{% endcomponent %}

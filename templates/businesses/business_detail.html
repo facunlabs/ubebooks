@@ -1,0 +1,177 @@
+{% extends "base_dashboard.html" %}
+{% block title %}
+  {{ business.name }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div class="flex items-center justify-between">
+    <div class="breadcrumbs mb-4 text-sm">
+      <ul>
+        <li>
+          <a class="text-primary"
+             href="{% url 'business' %}">My Business</a>
+        </li>
+        <li></li>
+      </ul>
+    </div>
+    <div class="flex gap-4">
+      <button class="btn btn-secondary"
+              type="button"
+              onclick="business_edit_{{ business.pk }}_modal.showModal()">Edit business</button>
+    </div>
+  </div>
+  {% include "books_of_accounts/partials/page_title.html" with title=business.name %}
+  <div class="mb-16 grid grid-cols-1 items-start gap-14 lg:grid-cols-3">
+    {# Left #}
+    <div class="flex flex-col gap-y-12 lg:col-span-2">
+      {# Info #}
+      <div class="flex flex-col gap-y-4">
+        <div class="flex h-8 items-center justify-between gap-4">
+          {% include "books_of_accounts/partials/page_subtitle.html" with title="Info" %}
+        </div>
+        <div class="card">
+          <div class="space-y-6">
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Registered name" %}
+              <div class="text-base-content/60 text-lg">{{ business.name }}</div>
+            </div>
+            {% if business.personal_name %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Personal name" %}
+                <div class="text-base-content/60 text-lg">{{ business.personal_name }}</div>
+              </div>
+            {% endif %}
+            {% if business.address %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Address" %}
+                <div class="text-base-content/60 text-lg">{{ business.address }}</div>
+              </div>
+            {% endif %}
+            {% if business.tin %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Tax identification number (TIN)" %}
+                <div class="text-base-content/60 text-lg">{{ business.tin_display }}</div>
+              </div>
+            {% endif %}
+            {% if business.bank_account %}
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Bank account" %}
+                <div class="text-base-content/60 text-lg">{{ business.bank_account }}</div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {# Payment methods #}
+      <div class="flex flex-col gap-y-4">
+        <div class="flex h-8 items-center justify-between gap-4">
+          {% include "books_of_accounts/partials/page_subtitle.html" with title="Payment methods" %}
+          <button class="btn btn-secondary btn-square"
+                  type="button"
+                  onclick="business_add_payment_method_modal.showModal()">
+            <i data-lucide="plus"
+               class="size-6"></i>
+          </button>
+        </div>
+        <div id="payment_methods">
+          {% if business_payment_methods %}
+            <div class="card bg-base-100">
+              <div class="space-y-3">
+                {% for pm in business_payment_methods %}
+                  <div class="mb-0 flex items-center justify-between pb-0">
+                    <div class="flex-1">
+                      <div class="mb-3 font-bold">{{ pm.get_type_display }}</div>
+                      <div class="grid grid-cols-[auto_1fr] gap-x-24 gap-y-2 text-sm">
+                        {% if pm.account_name %}
+                          <span class="text-base-content/60">Account name</span>
+                          <span class="font-medium">{{ pm.account_name }}</span>
+                        {% endif %}
+                        {% if pm.account_number %}
+                          <span class="text-base-content/60">Account number</span>
+                          <span class="font-medium">{{ pm.account_number }}</span>
+                        {% endif %}
+                        {% if pm.email %}
+                          <span class="text-base-content/60">Email</span>
+                          <span class="font-medium">{{ pm.email }}</span>
+                        {% endif %}
+                        {% if pm.mobile_number %}
+                          <span class="text-base-content/60">Mobile number</span>
+                          <span class="font-medium">{{ pm.mobile_number }}</span>
+                        {% endif %}
+                        {% if pm.url %}
+                          <span class="text-base-content/60">URL</span>
+                          <span class="font-medium">{{ pm.url }}</span>
+                        {% endif %}
+                        {% if pm.bank_name %}
+                          <span class="text-base-content/60">Bank name</span>
+                          <span class="font-medium">{{ pm.bank_name }}</span>
+                        {% endif %}
+                        {% if pm.swift_code %}
+                          <span class="text-base-content/60">SWIFT code</span>
+                          <span class="font-medium">{{ pm.swift_code }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button class="btn btn-ghost btn-square"
+                              type="button"
+                              onclick="payment_method_edit_{{ pm.public_id }}_modal.showModal()">
+                        <i data-lucide="pencil"
+                           class="size-4"></i>
+                      </button>
+                      <button class="btn btn-ghost btn-square"
+                              type="button"
+                              onclick="payment_method_delete_{{ pm.public_id }}_modal.showModal()">
+                        <i data-lucide="trash-2"
+                           class="size-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                  {% include "businesses/business_detail_edit_payment_method.html" with pm=pm %}
+                  {% include "businesses/business_detail_delete_payment_method.html" with pm=pm %}
+                  {% if not forloop.last %}<div class="border-b border-gray-200 py-2"></div>{% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <div class="card bg-base-100">
+              <div class="my-6 flex flex-col items-center justify-center">
+                <div class="bg-base-300 rounded-full p-2">
+                  <i data-lucide="credit-card"
+                     class="text-base-content size-4"></i>
+                </div>
+                <h2 class="text-base-content font-bold">No payment methods found</h2>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {# Right #}
+    <div class="flex flex-col gap-y-4">
+      {# Details #}
+      <div class="flex h-8 items-center justify-between gap-4">
+        {% include "books_of_accounts/partials/page_subtitle.html" with title="Details" %}
+      </div>
+      <div class="card">
+        <div class="space-y-6">
+          <div>
+            {% include "books_of_accounts/partials/page_detail_label.html" with label="Business ID" %}
+            <div class="text-base-content/60 text-lg">{{ business.public_id }}</div>
+          </div>
+          <div>
+            {% include "books_of_accounts/partials/page_detail_label.html" with label="Created" %}
+            <div class="text-base-content/60 text-lg">{{ business.created_at|date:"M j, Y g:i A" }}</div>
+          </div>
+          <div>
+            {% include "books_of_accounts/partials/page_detail_label.html" with label="Updated at" %}
+            <div class="text-base-content/60 text-lg">{{ business.updated_at|date:"M j, Y g:i A" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% with form=business.edit_form address_form=business.edit_address_form %}
+    {% include "businesses/business_edit.html" %}
+  {% endwith %}
+  {% include "businesses/business_detail_add_payment_method.html" %}
+{% endblock dashboard_content %}

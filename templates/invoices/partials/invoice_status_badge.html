@@ -1,0 +1,9 @@
+{% if invoice_status == "draft" %}
+  <span class="badge badge-soft badge-sm border-base-content/25 rounded-full border-dashed font-normal">Draft</span>
+{% elif invoice_status == "pending" %}
+  <span class="badge badge-soft badge-sm border-base-content/25 rounded-full font-normal">Pending</span>
+{% elif invoice_status == "paid" %}
+  <span class="badge badge-soft badge-sm badge-success border-success/40 rounded-full font-normal">Paid</span>
+{% else %}
+  <span class="badge badge-soft badge-sm badge-error border-error/40 rounded-full font-normal">Void</span>
+{% endif %}
