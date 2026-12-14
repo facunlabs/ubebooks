@@ -1,0 +1,20 @@
+{% component "modal"
+  id="invoice_mark_paid_{{ invoice.pk }}"
+  title="Mark invoice as paid"
+  description="Record when this invoice was paid." %}
+  {% fill "content" %}
+    <form id="invoice_mark_paid_form_{{ invoice.pk }}"
+          hx-post="{% url 'invoice_mark_paid' public_id=invoice.public_id %}"
+          hx-target="#invoice_mark_paid_form_{{ invoice.pk }}"
+          hx-select="#invoice_mark_paid_form_{{ invoice.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="invoice_mark_paid_form_{{ invoice.pk }}">Mark as paid</button>
+  {% endfill %}
+{% endcomponent %}

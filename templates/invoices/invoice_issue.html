@@ -1,0 +1,17 @@
+{% component "modal"
+  id="invoice_issue_{{ invoice.pk }}"
+  title="Issue invoice?"
+  description="Mark this invoice as sent to the customer." %}
+  {% fill "content" %}
+    <form id="invoice_issue_form_{{ invoice.pk }}"
+          hx-post="{% url 'invoice_issue' public_id=invoice.public_id %}"
+          hx-swap="none">
+      {% csrf_token %}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="invoice_issue_form_{{ invoice.pk }}">Issue invoice</button>
+  {% endfill %}
+{% endcomponent %}

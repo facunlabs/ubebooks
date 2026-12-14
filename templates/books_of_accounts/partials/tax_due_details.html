@@ -1,0 +1,13 @@
+{% load humanize %}
+<div class="mt-4 flex justify-between text-xs">
+  <span>Tax Payable:</span>
+  <span class="font-semibold">₱{{ tax_due|floatformat:2|intcomma }}</span>
+</div>
+<div class="flex justify-between text-xs text-gray-500">
+  <span>Cumulative:</span>
+  <span>₱{{ cumulative|floatformat:2|intcomma }}</span>
+</div>
+<div class="flex justify-between text-xs text-gray-500">
+  <span>Taxable:</span>
+  <span>₱{{ taxable|floatformat:2|intcomma }}</span>
+</div>

@@ -1,0 +1,126 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  {{ income.description }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div>
+    <div class="flex items-center justify-between">
+      <div class="breadcrumbs mb-4 text-sm">
+        <ul>
+          <li>
+            <a class="text-primary"
+               href="{% url 'income' %}">Income</a>
+          </li>
+          <li></li>
+        </ul>
+      </div>
+      <div class="flex gap-4">
+        {% if income.is_from_invoice %}
+          <a class="btn btn-secondary"
+             href="{% url 'invoice_detail' public_id=income.invoice.public_id %}">View invoice</a>
+        {% else %}
+          <button class="btn btn-secondary"
+                  type="button"
+                  onclick="income_edit_{{ income.pk }}_modal.showModal()">Edit income</button>
+        {% endif %}
+      </div>
+    </div>
+    {% include "books_of_accounts/partials/page_title.html" with title=income.description %}
+    <div class="mb-16 grid grid-cols-1 items-start gap-14 lg:grid-cols-3">
+      {# Left #}
+      <div class="flex flex-col gap-y-12 lg:col-span-2">
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Info" %}
+          </div>
+          <div class="card">
+            <div class="space-y-6">
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Amount" %}
+                <div class="text-base-content/60">₱{{ income.amount|floatformat:2|intcomma }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Date received" %}
+                <div class="text-base-content/60">{{ income.date|date:"M j, Y" }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Description" %}
+                <div class="text-base-content/60">{{ income.description }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Reference" %}
+                <div class="text-base-content/60">{{ income.reference|default:"–" }}</div>
+              </div>
+              {% if income.is_from_invoice %}
+                <div>
+                  {% include "books_of_accounts/partials/page_detail_label.html" with label="Invoice" %}
+                  <div class="text-base-content/60">
+                    <a class="link link-primary"
+                       href="{% url 'invoice_detail' public_id=income.invoice.public_id %}">Invoice {{ income.invoice.invoice_number_display }}</a>
+                    · recorded when the invoice was marked paid, so it can't be edited
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Customer" %}
+          </div>
+          <div class="card">
+            <div class="space-y-6">
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Business name" %}
+                <div class="text-base-content/60">
+                  <a class="link link-primary"
+                     href="{% url 'customer_detail' public_id=income.customer.public_id %}">{{ income.customer.business_name }}</a>
+                </div>
+              </div>
+              {% if income.customer.tin %}
+                <div>
+                  {% include "books_of_accounts/partials/page_detail_label.html" with label="Tax identification number (TIN)" %}
+                  <div class="text-base-content/60">{{ income.customer.formatted_tin }}</div>
+                </div>
+              {% endif %}
+              {% if income.customer.address %}
+                <div>
+                  {% include "books_of_accounts/partials/page_detail_label.html" with label="Address" %}
+                  <div class="text-base-content/60">{{ income.customer.address }}</div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {# Right #}
+      <div class="flex flex-col gap-y-4">
+        <div class="flex h-8 items-center justify-between gap-4">
+          {% include "books_of_accounts/partials/page_subtitle.html" with title="Details" %}
+        </div>
+        <div class="card">
+          <div class="space-y-6">
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Income ID" %}
+              <div class="text-base-content/60">{{ income.public_id }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Created" %}
+              <div class="text-base-content/60">{{ income.created_at|date:"M j, Y g:i A" }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Updated at" %}
+              <div class="text-base-content/60">{{ income.updated_at|date:"M j, Y g:i A" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if not income.is_from_invoice %}
+      {% with form=income.edit_form %}
+        {% include "businesses/income_edit.html" %}
+      {% endwith %}
+    {% endif %}
+  </div>
+{% endblock dashboard_content %}

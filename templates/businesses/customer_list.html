@@ -1,0 +1,70 @@
+{% if customers %}
+  <div class="card p-2!">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr class="font-semibold">
+            <th>Business name</th>
+            <th>Personal name</th>
+            <th>Email</th>
+            <th>Address</th>
+            <th class="w-px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customers %}
+            <tr class="hover:bg-base-200 font-medium">
+              <td>
+                <a href="{% url 'customer_detail' public_id=customer.public_id %}">{{ customer.business_name|default:"–" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'customer_detail' public_id=customer.public_id %}">{{ customer.personal_name|default:"–" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'customer_detail' public_id=customer.public_id %}">{{ customer.email|default:"–" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'customer_detail' public_id=customer.public_id %}">{{ customer.address|default:"–" }}</a>
+              </td>
+              <td class="w-px">
+                <div class="flex justify-end gap-2"
+                     onclick="event.stopPropagation()">
+                  {% component "tooltip" text="Edit customer" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="customer_edit_{{ customer.pk }}_modal.showModal()">
+                      <i data-lucide="pencil"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                  {% component "tooltip" text="Delete customer" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="customer_delete_{{ customer.pk }}_modal.showModal()">
+                      <i data-lucide="trash-2"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                </div>
+                {% with form=customer.edit_form address_form=customer.edit_address_form %}
+                  {% include "businesses/customer_edit.html" %}
+                  {% include "businesses/customer_delete.html" %}
+                {% endwith %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card bg-base-100">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="user"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No customers found</h2>
+    </div>
+  </div>
+{% endif %}

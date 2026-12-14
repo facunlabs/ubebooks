@@ -1,0 +1,21 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  Bank Accounts – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div id="bank_account"
+       class="flex flex-col gap-y-5">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Bank accounts</h1>
+      <button type="button"
+              class="btn btn-primary"
+              onclick="bank_account_create_modal.showModal()">
+        <i data-lucide="plus"
+           class="size-4"></i> Add bank account
+      </button>
+      {% include "businesses/bank_account_create.html" %}
+    </div>
+    {% include "businesses/bank_account_list.html" %}
+  </div>
+{% endblock dashboard_content %}

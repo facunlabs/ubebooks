@@ -1,0 +1,75 @@
+{% load humanize %}
+{% if expenses %}
+  <div class="card p-2!">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr class="font-semibold">
+            <th>Date</th>
+            <th>Supplier</th>
+            <th>Description</th>
+            <th>Reference</th>
+            <th class="text-right">Amount</th>
+            <th class="w-px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+            <tr class="hover:bg-base-200 font-medium">
+              <td>
+                <a href="{% url 'expense_detail' public_id=expense.public_id %}">{{ expense.date|date:"M j, Y" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'expense_detail' public_id=expense.public_id %}">{{ expense.supplier|default:"–" }}</a>
+              </td>
+              <td>
+                <a href="{% url 'expense_detail' public_id=expense.public_id %}"><span class="block w-64 whitespace-normal lg:w-80">{{ expense.description }}</span></a>
+              </td>
+              <td>
+                <a href="{% url 'expense_detail' public_id=expense.public_id %}">{{ expense.reference|default:"–" }}</a>
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <a href="{% url 'expense_detail' public_id=expense.public_id %}">₱{{ expense.amount|floatformat:2|intcomma }}</a>
+              </td>
+              <td class="w-px">
+                <div class="flex justify-end gap-2"
+                     onclick="event.stopPropagation()">
+                  {% component "tooltip" text="Edit expense" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="expense_edit_{{ expense.pk }}_modal.showModal()">
+                      <i data-lucide="pencil"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                  {% component "tooltip" text="Delete expense" %}
+                    <button type="button"
+                            class="btn btn-square btn-ghost"
+                            onclick="expense_delete_{{ expense.pk }}_modal.showModal()">
+                      <i data-lucide="trash-2"
+                         class="size-4"></i>
+                    </button>
+                  {% endcomponent %}
+                </div>
+                {% with form=expense.edit_form %}
+                  {% include "businesses/expense_edit.html" %}
+                  {% include "businesses/expense_delete.html" %}
+                {% endwith %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card bg-base-100">
+    <div class="my-6 flex flex-col items-center justify-center">
+      <div class="bg-base-300 rounded-full p-2">
+        <i data-lucide="wallet"
+           class="text-base-content size-4"></i>
+      </div>
+      <h2 class="text-base-content font-bold">No expenses found</h2>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git status)",
+      "Bash(git show *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(docker compose ps)",
+      "Bash(docker compose logs *)",
+      "Bash(docker compose exec django pytest *)",
+      "Bash(docker compose exec django python manage.py check *)",
+      "Bash(docker compose exec django python manage.py makemigrations *)",
+      "Bash(docker compose exec django python manage.py showmigrations *)",
+      "Bash(uv run ruff *)",
+      "Bash(uv run djlint *)",
+      "Bash(uv run ty *)",
+      "Bash(bun run build *)",
+      "Bash(bun run build:css *)"
+    ],
+    "ask": [
+      "Bash(git checkout *)",
+      "Bash(curl *)",
+      "Bash(docker compose exec django python manage.py migrate *)",
+      "Bash(docker compose build *)",
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(bun add *)",
+      "Bash(bun remove *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Bash(docker compose up *)",
+      "Bash(docker compose run *)",
+      "Bash(docker compose down -v *)",
+      "Bash(bun run dev:css *)"
+    ]
+  }
+}

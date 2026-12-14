@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load static component_tags custom_tags %}
+{% block content %}
+  <div class="flex h-screen flex-col">
+    <div class="flex flex-1 overflow-hidden">
+      <div class="drawer lg:drawer-open flex flex-1">
+        <input id="sidebar_drawer"
+               type="checkbox"
+               class="drawer-toggle" />
+        <div class="drawer-side shadow-custom z-50">
+          <label for="sidebar_drawer"
+                 aria-label="close sidebar"
+                 class="drawer-overlay lg:hidden"></label>
+          <ul id="sidebar_menu"
+              class="menu text-base-content bg-base-100 min-h-full w-72 space-y-2 p-4"
+              hx-swap-oob="true">
+            <li class="mb-4">
+              <a class="p-4 hover:bg-transparent"
+                 href="{% url 'home' %}">
+                <img class="h-4 w-auto"
+                     src="{% static 'images/ubebooks-logo.svg' %}"
+                     alt="UbeBooks logo">
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name == 'home' %}menu-active{% endif %}"
+                 href="{% url 'home' %}"
+                 hx-get="{% url 'home' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="document.getElementById('sidebar_drawer').checked = false">
+                <i data-lucide="house"
+                   class="size-5"></i>
+                Home
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name|startswith:'business' %}menu-active{% endif %}"
+                 href="{% url 'business' %}"
+                 hx-get="{% url 'business' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="briefcase"
+                   class="size-5"></i>
+                My Business
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name|startswith:'customer' %}menu-active{% endif %}"
+                 href="{% url 'customer' %}"
+                 hx-get="{% url 'customer' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="users"
+                   class="size-5"></i>
+                Customers
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name|startswith:'invoice' %}menu-active{% endif %}"
+                 href="{% url 'invoice' %}"
+                 hx-get="{% url 'invoice' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="file-text"
+                   class="size-5"></i>
+                Invoices
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name|startswith:'income' %}menu-active{% endif %}"
+                 href="{% url 'income' %}"
+                 hx-get="{% url 'income' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="banknote"
+                   class="size-5"></i>
+                Income
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name|startswith:'supplier' %}menu-active{% endif %}"
+                 href="{% url 'supplier' %}"
+                 hx-get="{% url 'supplier' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="truck"
+                   class="size-5"></i>
+                Suppliers
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name|startswith:'expense' %}menu-active{% endif %}"
+                 href="{% url 'expense' %}"
+                 hx-get="{% url 'expense' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="wallet"
+                   class="size-5"></i>
+                Expenses
+              </a>
+            </li>
+            <li class="menu-title">Books of Accounts</li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name == 'cash_receipts_journal' %}menu-active{% endif %}"
+                 href="{% url 'cash_receipts_journal' %}"
+                 hx-get="{% url 'cash_receipts_journal' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="receipt"
+                   class="size-5"></i>
+                Cash Receipts Journal
+              </a>
+            </li>
+            <li>
+              <a class="font-medium {% if request.resolver_match.url_name == 'cash_disbursements_journal' %}menu-active{% endif %}"
+                 href="{% url 'cash_disbursements_journal' %}"
+                 hx-get="{% url 'cash_disbursements_journal' %}"
+                 hx-target="#dashboard_content"
+                 hx-select="#dashboard_content > *"
+                 hx-swap="innerHTML"
+                 hx-push-url="true"
+                 hx-on:click="closeSidebar()">
+                <i data-lucide="banknote"
+                   class="size-5"></i>
+                Cash Disbursements Journal
+              </a>
+            </li>
+            <li class="text-base-content/50 mt-auto px-4 pt-4 text-xs">v{{ SOFTWARE_VERSION }}</li>
+          </ul>
+        </div>
+        <div class="drawer-content bg-base-200 flex-1 overflow-auto">
+          <header class="sticky top-0 z-40 mx-auto max-w-7xl bg-white/30 px-8 py-4 backdrop-blur-md lg:px-12">
+            <div class="flex w-full items-center justify-end">{% include "includes/dashboard_header.html" %}</div>
+          </header>
+          <main id="dashboard_content"
+                class="mx-auto max-w-7xl px-8 py-6 lg:px-12">
+            {% block dashboard_content %}
+            {% endblock dashboard_content %}
+            {% if messages %}
+              <div id="toast"
+                   class="toast"
+                   x-data="{ show: true }"
+                   x-init="setTimeout(() => show = false, 5000)"
+                   x-show="show"
+                   x-transition:enter="transition ease-out duration-300"
+                   x-transition:enter-start="opacity-0 transform translate-y-4"
+                   x-transition:enter-end="opacity-100 transform translate-y-0"
+                   x-transition:leave="transition ease-in duration-300"
+                   x-transition:leave-start="opacity-100"
+                   x-transition:leave-end="opacity-0">
+                {% for message in messages %}
+                  {% component "alert"
+                    color=message.tags
+                    description=message %}
+                  {% endcomponent %}
+                {% endfor %}
+              </div>
+            {% endif %}
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function closeSidebar() {
+      const sidebarDrawer = document.getElementById('sidebar_drawer');
+      if (sidebarDrawer) {
+        sidebarDrawer.checked = false;
+      }
+    }
+  </script>
+{% endblock content %}

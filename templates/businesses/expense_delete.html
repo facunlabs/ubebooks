@@ -1,0 +1,18 @@
+{% component "modal"
+  id="expense_delete_{{ expense.pk }}"
+  title="Delete expense?"
+  description="Are you sure you want to delete this expense? This action cannot be undone." %}
+  {% fill "content" %}
+    <form id="expense_delete_form_{{ expense.pk }}"
+          hx-delete="{% url 'expense_delete' public_id=expense.public_id %}"
+          hx-swap="none"
+          class="hidden">
+      {% csrf_token %}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-error w-full"
+            form="expense_delete_form_{{ expense.pk }}">Delete expense</button>
+  {% endfill %}
+{% endcomponent %}

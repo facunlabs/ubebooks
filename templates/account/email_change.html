@@ -1,0 +1,107 @@
+{% extends "base_dashboard.html" %}
+{% load allauth i18n %}
+{% block title %}
+  Change Email – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div class="flex flex-col gap-y-6">
+    <div class="breadcrumbs text-sm">
+      <ul>
+        <li>
+          <a href="{% url 'settings' %}"
+             class="text-primary">Settings</a>
+        </li>
+        <li></li>
+      </ul>
+    </div>
+    <div>
+      <h1 class="text-2xl font-bold">Email address</h1>
+    </div>
+    <div>
+      {% if not emailaddresses %}
+        {% include "account/snippets/warn_no_email.html" %}
+      {% endif %}
+      {% url 'account_email' as action_url %}
+      <div class="card">
+        <form id="change_email_form"
+              method="post"
+              action="{{ action_url }}">
+          {% csrf_token %}
+          {% if current_emailaddress %}
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Current email</span>
+              </label>
+              <input id="current_email"
+                     disabled
+                     type="email"
+                     value="{{ current_emailaddress.email }}">
+            </div>
+          {% endif %}
+          {% if new_emailaddress %}
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">
+                  {% if not current_emailaddress %}
+                    Current email
+                  {% else %}
+                    Changing to
+                  {% endif %}
+                </span>
+              </label>
+              <input id="new_email"
+                     value="{{ new_emailaddress.email }}"
+                     disabled
+                     type="email">
+              <div class="alert alert-info mt-2">
+                Your email address is still pending verification.
+                <div class="mt-2">
+                  <button form="pending-email"
+                          type="submit"
+                          name="action_send"
+                          class="btn btn-primary">Re-send verification</button>
+                  {% if current_emailaddress %}
+                    <button form="pending-email"
+                            type="submit"
+                            name="action_remove"
+                            class="btn btn-accent">Cancel change</button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Change to</span>
+            </label>
+            <input id="{{ form.email.auto_id }}"
+                   name="email"
+                   value="{{ form.email.value|default_if_none:'' }}"
+                   type="email"
+                   class="input input-bordered">
+            {% if form.email.errors %}<span class="text-error">{{ form.email.errors }}</span>{% endif %}
+          </div>
+        </form>
+      </div>
+      <div class="mt-8 flex justify-end gap-x-2">
+        <a href="{% url 'settings' %}"
+           class="btn bg-base-100 shadow-custom border-0">Back</a>
+        <button form="change_email_form"
+                name="action_add"
+                type="submit"
+                class="btn btn-primary">Save email address</button>
+      </div>
+    </div>
+  </div>
+  {% if new_emailaddress %}
+    <form class="hidden"
+          id="pending-email"
+          method="post"
+          action="{% url 'account_email' %}">
+      {% csrf_token %}
+      <input type="hidden"
+             name="email"
+             value="{{ new_emailaddress.email }}">
+    </form>
+  {% endif %}
+{% endblock dashboard_content %}

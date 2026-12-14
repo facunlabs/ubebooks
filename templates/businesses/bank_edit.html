@@ -1,0 +1,19 @@
+{% component "modal"
+  id="bank_edit_{{ bank.pk }}"
+  title="Edit bank" %}
+  {% fill "content" %}
+    <form id="bank_edit_form_{{ bank.pk }}"
+          hx-post="{% url 'bank_edit' public_id=bank.public_id %}"
+          hx-target="#bank_edit_form_{{ bank.pk }}"
+          hx-select="#bank_edit_form_{{ bank.pk }} > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="bank_edit_form_{{ bank.pk }}">Edit bank</button>
+  {% endfill %}
+{% endcomponent %}

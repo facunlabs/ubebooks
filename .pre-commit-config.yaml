@@ -1,0 +1,101 @@
+exclude: .*migrations\/.*
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: detect-private-key
+
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.22.0
+    hooks:
+      - id: pyupgrade
+
+  - repo: https://github.com/adamchainz/django-upgrade
+    rev: "1.33.0"
+    hooks:
+      - id: django-upgrade
+        args: ["--target-version", "5.1"]
+
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      - id: taplo-format
+        args:
+          ["--", "--indent-string", "  ", "--reorder-arrays", "--reorder-keys"]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.9
+    hooks:
+      - id: actionlint
+        name: actionlint
+
+  - repo: local
+    hooks:
+      - id: uv-sync-check
+        name: uv-sync-check
+        language: system
+        entry: uv sync
+        pass_filenames: false
+      - id: bun-install-check
+        name: bun-install-check
+        language: system
+        entry: bun install
+        pass_filenames: false
+
+  - repo: local
+    hooks:
+      - id: djlint-reformat-django
+        name: djlint-reformat-django
+        entry: uv run djlint --reformat
+        language: system
+        files: \.(html|htm)$
+      - id: djlint-django
+        name: djlint-django
+        entry: uv run djlint
+        language: system
+        files: \.(html|htm)$
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff-check
+        entry: uv run ruff check --fix
+        language: system
+        files: \.py$
+      - id: ruff-format
+        name: ruff-format
+        entry: uv run ruff format
+        language: system
+        files: \.py$
+
+  - repo: local
+    hooks:
+      - id: django-migrations-check
+        name: django-migrations-check
+        language: system
+        entry: uv run python manage.py makemigrations --check
+        pass_filenames: false
+        stages: [pre-push]
+
+  - repo: local
+    hooks:
+      - id: rustywind-check
+        name: rustywind-check
+        entry: npx rustywind --write
+        language: system
+        files: \.(html|htm)$
+
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: uv run ty check
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        always_run: true

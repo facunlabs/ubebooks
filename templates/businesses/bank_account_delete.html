@@ -1,0 +1,18 @@
+{% component "modal"
+  id="bank_account_delete_{{ bank_account.pk }}"
+  title="Delete bank account?"
+  description="Are you sure you want to delete this bank account? This action cannot be undone." %}
+  {% fill "content" %}
+    <form id="bank_account_delete_form_{{ bank_account.pk }}"
+          hx-delete="{% url 'bank_account_delete' public_id=bank_account.public_id %}"
+          hx-swap="none"
+          class="hidden">
+      {% csrf_token %}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-error w-full"
+            form="bank_account_delete_form_{{ bank_account.pk }}">Delete bank account</button>
+  {% endfill %}
+{% endcomponent %}

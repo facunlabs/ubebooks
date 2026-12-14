@@ -1,0 +1,21 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  Customers – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div id="customer"
+       class="flex flex-col gap-y-5">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Customers</h1>
+      <button type="button"
+              class="btn btn-primary"
+              onclick="customer_create_modal.showModal()">
+        <i data-lucide="plus"
+           class="size-4"></i> Add customer
+      </button>
+      {% include "businesses/customer_create.html" %}
+    </div>
+    {% include "businesses/customer_list.html" %}
+  </div>
+{% endblock dashboard_content %}

@@ -1,0 +1,19 @@
+{% component "modal"
+  id="bank_create"
+  title="Add bank" %}
+  {% fill "content" %}
+    <form id="bank_create_form"
+          hx-post="{% url 'bank_create' %}"
+          hx-target="#bank_create_form"
+          hx-select="#bank_create_form > *"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      {{ form }}
+    </form>
+  {% endfill %}
+  {% fill "action" %}
+    <button type="submit"
+            class="btn btn-primary w-full"
+            form="bank_create_form">Add bank</button>
+  {% endfill %}
+{% endcomponent %}

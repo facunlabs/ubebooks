@@ -1,0 +1,10 @@
+{% component "modal"
+  x_bind__id="`invoice_item_delete_${idx}`"
+  title="Delete invoice item?"
+  description="Are you sure you want to delete this invoice item? This action cannot be undone." %}
+  {% fill "action" %}
+    <button type="button"
+            class="btn btn-error w-full"
+            @click="removeItem(idx)">Delete invoice item</button>
+  {% endfill %}
+{% endcomponent %}

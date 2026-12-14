@@ -1,0 +1,188 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}
+  Invoice {{ invoice.invoice_number_display }} – {{ SITE_NAME }}
+{% endblock title %}
+{% block dashboard_content %}
+  <div>
+    <div class="mb-4 flex items-center justify-between">
+      <div class="breadcrumbs text-sm">
+        <ul>
+          <li>
+            <a class="text-primary"
+               href="{% url 'invoice' %}">Invoices</a>
+          </li>
+          <li></li>
+        </ul>
+      </div>
+      <div class="flex gap-4">
+        <details class="dropdown dropdown-end"
+                 id="invoice_detail_dropdown">
+          <summary class="btn btn-secondary btn-square">
+            <i data-lucide="ellipsis"
+               class="size-5"></i>
+          </summary>
+          <ul class="menu dropdown-content bg-base-100 rounded-box z-1 w-48 p-2 shadow-md">
+            {# Status actions: draft -> pending (issued) -> paid; a draft can also be marked paid directly. #}
+            {% if not invoice.is_paid %}
+              <li>
+                <a href="{% url 'invoice_edit' public_id=invoice.public_id %}"
+                   onclick="document.getElementById('invoice_detail_dropdown').removeAttribute('open')">Edit invoice</a>
+              </li>
+            {% endif %}
+            {% if invoice.is_draft %}
+              <li>
+                <button type="button"
+                        onclick="document.getElementById('invoice_detail_dropdown').removeAttribute('open'); invoice_issue_{{ invoice.pk }}_modal.showModal()">
+                  Issue invoice
+                </button>
+              </li>
+            {% endif %}
+            {% if invoice.can_mark_paid %}
+              <li>
+                <button type="button"
+                        onclick="document.getElementById('invoice_detail_dropdown').removeAttribute('open'); invoice_mark_paid_{{ invoice.pk }}_modal.showModal()">
+                  Mark as paid
+                </button>
+              </li>
+            {% endif %}
+            <li>
+              <a href="{% url 'invoice_pdf' public_id=invoice.public_id %}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 onclick="document.getElementById('invoice_detail_dropdown').removeAttribute('open')">Download PDF</a>
+            </li>
+          </ul>
+        </details>
+        {% if invoice.is_draft %}
+          {% include "invoices/invoice_issue.html" %}
+        {% endif %}
+        {% if invoice.can_mark_paid %}
+          {% include "invoices/invoice_mark_paid.html" with form=mark_paid_form %}
+        {% endif %}
+      </div>
+    </div>
+    {% include "books_of_accounts/partials/page_title.html" with title=invoice.invoice_number_display status=invoice.status %}
+    <div class="mb-16 grid grid-cols-1 items-start gap-14 lg:grid-cols-3">
+      {# Left #}
+      <div class="flex flex-col gap-y-12 lg:col-span-2">
+        {# Info #}
+        <div class="flex flex-col gap-y-4">
+          <div class="flex h-8 items-center justify-between gap-4">
+            {% include "books_of_accounts/partials/page_subtitle.html" with title="Info" %}
+          </div>
+          <div class="card">
+            <div class="space-y-6">
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Seller" %}
+                <div class="text-base-content/60">
+                  <a href="{% url 'business' %}"
+                     class="link link-primary">{{ invoice.user.business.name }}</a>
+                </div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Address" %}
+                <div class="text-base-content/60">{{ invoice.user.business.address }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Customer" %}
+                <div class="text-base-content/60">
+                  <a href="{% url 'customer_detail' public_id=invoice.customer.public_id %}"
+                     class="link link-primary">{{ invoice.customer.business_name }}</a>
+                </div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Address" %}
+                <div class="text-base-content/60">{{ invoice.customer.address }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Invoice number" %}
+                <div class="text-base-content/60">{{ invoice.invoice_number_display }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Date" %}
+                <div class="text-base-content/60">{{ invoice.date }}</div>
+              </div>
+              <div>
+                {% include "books_of_accounts/partials/page_detail_label.html" with label="Due date" %}
+                <div class="text-base-content/60">{{ invoice.due_date|default:"–" }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {# Invoice items #}
+        <div class="flex flex-col gap-y-4">
+          {% if items %}
+            <div class="flex h-8 items-center justify-between gap-4">
+              {% include "books_of_accounts/partials/page_subtitle.html" with title="Items" %}
+            </div>
+            <div class="card p-2!">
+              <table class="table">
+                <colgroup>
+                  <col class="w-2/5" />
+                  <col class="w-1/6" />
+                  <col class="w-1/4" />
+                  <col class="w-1/6" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th class="text-right">Quantity</th>
+                    <th class="text-right">Unit price</th>
+                    <th class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in items %}
+                    <tr>
+                      <td class="whitespace-normal!">
+                        <span class="wrap-break-word">{{ item.description }}</span>
+                      </td>
+                      <td class="text-right">{{ item.quantity }}</td>
+                      <td class="text-right">₱{{ item.unit_price|intcomma }}</td>
+                      <td class="text-right">₱{{ item.amount|intcomma }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2"></td>
+                    <td class="text-right font-semibold text-black">Total amount due</td>
+                    <td class="text-right font-semibold text-black">₱{{ invoice.total_amount_due|intcomma }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {# Right #}
+      <div class="flex flex-col gap-y-4">
+        {# Details #}
+        <div class="flex h-8 items-center justify-between gap-4">
+          {% include "books_of_accounts/partials/page_subtitle.html" with title="Details" %}
+        </div>
+        <div class="card">
+          <div class="space-y-6">
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Invoice ID" %}
+              <div class="text-base-content/60">{{ invoice.public_id }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Paid at" %}
+              <div class="text-base-content/60">{{ invoice.paid_at|date:"M j, Y g:i A"|default:"–" }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Created at" %}
+              <div class="text-base-content/60">{{ invoice.created_at|date:"M j, Y g:i A" }}</div>
+            </div>
+            <div>
+              {% include "books_of_accounts/partials/page_detail_label.html" with label="Updated at" %}
+              <div class="text-base-content/60">{{ invoice.updated_at|date:"M j, Y g:i A" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock dashboard_content %}

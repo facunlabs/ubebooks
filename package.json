@@ -1,0 +1,26 @@
+{
+  "name": "ubebooks",
+  "private": true,
+  "description": "Frontend assets (Tailwind, daisyUI, HTMX, Alpine.js) for UbeBooks",
+  "license": "FSL-1.1-MIT",
+  "scripts": {
+    "build": "bun run build:clean && bun run build:css && bun run copy-js",
+    "build:clean": "rimraf static/css && rimraf static/js",
+    "build:css": "mkdir -p static/css && cross-env NODE_ENV=production tailwindcss -i assets/styles.css -o static/css/styles.css",
+    "copy-js": "mkdir -p static/js && cp node_modules/alpinejs/dist/cdn.min.js static/js/alpine.min.js && cp node_modules/htmx.org/dist/htmx.min.js static/js/",
+    "dev:css": "cross-env NODE_ENV=development tailwindcss -i assets/styles.css -o static/css/styles.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.20",
+    "cross-env": "^10.1.0",
+    "rustywind": "^0.29.0"
+  },
+  "dependencies": {
+    "alpinejs": "^3.17.6",
+    "daisyui": "^5.8.3",
+    "htmx.org": "^2.0.11",
+    "rimraf": "^6.1.4",
+    "tailwindcss": "^4.3.5"
+  }
+}

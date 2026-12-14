@@ -1,0 +1,79 @@
+volumes:
+  ubebooks_dev_postgres_data:
+  ubebooks_dev_django_media:
+  ubebooks_dev_valkey_data:
+
+services:
+  django:
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - .venv/
+            - apps/businesses/migrations/
+            - apps/invoices/migrations/
+            - apps/users/migrations/
+        - action: rebuild
+          path: ./
+          include:
+            - pyproject.toml
+            - uv.lock
+            - package.json
+            - ".envs/.dev/*"
+            - "compose/*"
+    build:
+      context: .
+      dockerfile: ./compose/dev/django/Dockerfile
+    image: ubebooks_dev_django
+    container_name: ubebooks_dev_django
+    volumes:
+      - ./apps/businesses/migrations:/app/apps/businesses/migrations
+      - ./apps/invoices/migrations:/app/apps/invoices/migrations
+      - ./apps/users/migrations:/app/apps/users/migrations
+      - ubebooks_dev_django_media:/app/media
+    command: /start
+    ports:
+      - 8888:8888
+    env_file:
+      - ./.envs/.dev/.celery
+      - ./.envs/.dev/.postgres
+      - ./.envs/.dev/.django
+      - ./.envs/.dev/.secrets
+    depends_on:
+      - valkey
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: ubebooks_dev_postgres
+    volumes:
+      - ubebooks_dev_postgres_data:/var/lib/postgresql/data/
+    env_file:
+      - ./.envs/.dev/.postgres
+
+  valkey:
+    image: valkey/valkey:9.2.1-alpine
+    container_name: ubebooks_dev_valkey
+    volumes:
+      - ubebooks_dev_valkey_data:/data
+    command: --maxmemory 256mb --maxmemory-policy volatile-lru
+
+  celery:
+    build:
+      context: .
+      dockerfile: ./compose/dev/django/Dockerfile
+    image: ubebooks_dev_celery
+    container_name: ubebooks_dev_celery
+    volumes:
+      - ubebooks_dev_django_media:/app/media
+    command: /start-celeryworker
+    env_file:
+      - ./.envs/.dev/.celery
+      - ./.envs/.dev/.postgres
+      - ./.envs/.dev/.secrets
+    depends_on:
+      - valkey
+      - postgres
+      - django
