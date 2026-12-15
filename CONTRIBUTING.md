@@ -42,4 +42,4 @@ uv run pre-commit install
 ## License
 
 By contributing, you agree that your contributions are licensed under the project's
-[license](LICENSE.md).
+[license](LICENSE).
