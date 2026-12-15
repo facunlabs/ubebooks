@@ -2,7 +2,7 @@
   "name": "ubebooks",
   "private": true,
   "description": "Frontend assets (Tailwind, daisyUI, HTMX, Alpine.js) for UbeBooks",
-  "license": "FSL-1.1-MIT",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "build": "bun run build:clean && bun run build:css && bun run copy-js",
     "build:clean": "rimraf static/css && rimraf static/js",

@@ -130,7 +130,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security issue, see [SECURIT
 
 ## License
 
-UbeBooks is licensed under the [Functional Source License, Version 1.1, MIT Future License](LICENSE.md)
-(FSL-1.1-MIT). You can use, modify and self-host it for any purpose except offering a competing
-commercial product or service. Each release becomes available under the MIT license two years
-after it is published. The license does not grant rights in the UbeBooks name or branding.
+UbeBooks is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). You may use, copy, modify, distribute, and self-host it, including commercially.
+If you distribute a modified version, or let users interact with a modified version over a network,
+you must make its corresponding source code available to them under the AGPL. This license does not
+grant rights in the UbeBooks name or branding.
